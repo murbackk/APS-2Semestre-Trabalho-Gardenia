@@ -25,7 +25,7 @@ function Home() {
         className="welcome-art"
       />
 
-      <Link to="/Login" className="play-button">
+      <Link to="/jogo" className="play-button">
         <span className="play-icon"></span>
         PLAY
       </Link>
@@ -54,11 +54,8 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-
           <Route path="/login" element={<Login />} />
-
           <Route path="/cadastro" element={<Cadastro />} />
-
           <Route path="/jogo" element={<Garden />} />
 
           <Route
@@ -70,14 +67,9 @@ function App() {
             }
           />
 
-          <Route
-  path="/ranking"
-  element={
-    <ProtectedRoute>
-      <Ranking />
-    </ProtectedRoute>
-  }
-/>
+          {/* O ranking pode ser consultado por visitantes; somente o envio de
+              pontuação exige autenticação. */}
+          <Route path="/ranking" element={<Ranking />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

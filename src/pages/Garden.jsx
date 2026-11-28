@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   loadGameProgress,
@@ -149,7 +149,8 @@ function preparePlots(savedPlots) {
 }
 
 export default function Garden() {
-  const { user, authLoading } = useAuth()
+  const { user, loading: authLoading, savePendingScore } = useAuth()
+  const navigate = useNavigate()
 
   const [hearts, setHearts] = useState(INITIAL_HEARTS)
   const [coins, setCoins] = useState(INITIAL_COINS)
@@ -169,12 +170,14 @@ export default function Garden() {
 
   const activeLimit = dreamGardenUnlocked ? 2500 : 1000
 
-  const [selectedSeed, setSelectedSeed] = useState('amarela')
+  const [selectedSeed, setSelectedSeed] = useState('girassol')
   const [selectedTool, setSelectedTool] = useState('plant')
 
   const [shopOpen, setShopOpen] = useState(false)
   const [gardenOpen, setGardenOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [nightMode, setNightMode] = useState(false)
+  const [guestHarvestPromptShown, setGuestHarvestPromptShown] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [pauseStartedAt, setPauseStartedAt] = useState(null)
 
@@ -435,8 +438,7 @@ export default function Garden() {
   // Desbloquear o Dream Garden ao atingir 1000 corações
   useEffect(() => {
     if (
-      !user?.id ||
-      loadedUserId !== user.id ||
+      (user?.id && loadedUserId !== user.id) ||
       hearts < 1000 ||
       dreamGardenUnlocked
     ) {
@@ -651,7 +653,7 @@ if (selectedTool === 'harvest') {
     return
   }
 
-  const flower = SEEDS[plot.plant.type] || SEEDS.amarela
+  const flower = SEEDS[plot.plant.type] || SEEDS.girassol
 
   updateActivePlots(previous =>
     previous.map(item =>
@@ -661,6 +663,7 @@ if (selectedTool === 'harvest') {
     )
   )
 
+  const nextScore = Math.min(activeLimit, hearts + flower.hearts)
   addHearts(flower.hearts)
 
   setCoins(previous => previous + flower.coins)
@@ -668,6 +671,20 @@ if (selectedTool === 'harvest') {
   setMessage(
     `${flower.name} colhida! +${flower.hearts} ❤️ e +${flower.coins} moedas 💰`
   )
+
+  if (!user?.id) {
+    // A pontuação fica somente no estado em memória do AuthContext.
+    savePendingScore(nextScore)
+
+    if (!guestHarvestPromptShown) {
+      setGuestHarvestPromptShown(true)
+      setModal({
+        type: 'guest-auth',
+        title: 'Sua primeira colheita! 🌸',
+        message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
+      })
+    }
+  }
 
   return
 }
@@ -772,7 +789,7 @@ if (selectedTool === 'harvest') {
       setDreamGardenUnlocked(false)
 
       setCurrentGarden('garden')
-      setSelectedSeed('amarela')
+      setSelectedSeed('girassol')
       setSelectedTool('plant')
       setSelectedPlot(null)
 
@@ -840,7 +857,7 @@ if (selectedTool === 'harvest') {
     <main
       className={`garden-screen ${
         currentGarden === 'dream' ? 'dream-garden-screen' : ''
-      }`}
+      } ${nightMode ? 'night-mode' : ''}`}
     >
       <header className="garden-header">
   <div className="top-hud-bar">
@@ -867,6 +884,19 @@ if (selectedTool === 'harvest') {
       ⏸ Pause
     </button>
 
+    <button
+      type="button"
+      className={`day-night-toggle ${nightMode ? 'is-night' : ''}`}
+      onClick={() => setNightMode((current) => !current)}
+      aria-label={nightMode ? 'Ativar modo diurno' : 'Ativar modo noturno'}
+      aria-pressed={nightMode}
+      title={nightMode ? 'Modo noturno' : 'Modo diurno'}
+    >
+      <span className="toggle-sun">☀</span>
+      <span className="toggle-track"><span className="toggle-thumb" /></span>
+      <span className="toggle-moon">☾</span>
+    </button>
+
     <div className="settings-wrapper">
       <button
         className={`settings-button ${settingsOpen ? 'active' : ''}`}
@@ -881,27 +911,36 @@ if (selectedTool === 'harvest') {
 
       {settingsOpen && (
         <div className="settings-menu">
-          <Link to="/perfil" onClick={() => setSettingsOpen(false)}>
-            👤 Meu perfil
-          </Link>
+          {user?.id && (
+            <Link to="/perfil" onClick={() => setSettingsOpen(false)}>
+              👤 Meu perfil
+            </Link>
+          )}
 
           <Link to="/ranking" onClick={() => setSettingsOpen(false)}>
             🏆 Ranking
           </Link>
 
-          <button
-            onClick={() => {
-              setSettingsOpen(false)
-              handleResetProgress()
-            }}
-            disabled={resetting}
-          >
-            🔄 Reiniciar progresso
-          </button>
-
-          <Link to="/" onClick={() => setSettingsOpen(false)}>
-            🚪 Sair da conta
-          </Link>
+          {user?.id ? (
+            <>
+              <button
+                onClick={() => {
+                  setSettingsOpen(false)
+                  handleResetProgress()
+                }}
+                disabled={resetting}
+              >
+                🔄 Reiniciar progresso
+              </button>
+              <Link to="/" onClick={() => setSettingsOpen(false)}>
+                🚪 Sair da conta
+              </Link>
+            </>
+          ) : (
+            <Link to="/login" onClick={() => setSettingsOpen(false)}>
+              🔑 Entrar / criar conta
+            </Link>
+          )}
         </div>
       )}
     </div>
@@ -919,17 +958,6 @@ if (selectedTool === 'harvest') {
   </div>
 </header>
       <section className="garden-content">
-        <div className="garden-top">
-          
-
-          <button
-            className="garden-menu-button"
-            onClick={() => setGardenOpen(!gardenOpen)}
-          >
-            🌳 Meus jardins
-          </button>
-        </div>
-
         {gardenOpen && (
           <div className="garden-menu">
             <div
@@ -1157,13 +1185,35 @@ if (selectedTool === 'harvest') {
               {modal.type === 'confirm' && '🌱'}
               {modal.type === 'success' && '🌸'}
               {modal.type === 'error' && '🌷'}
+              {modal.type === 'guest-auth' && '🌼'}
             </div>
 
             <h2 id="game-modal-title">{modal.title}</h2>
 
             <p>{modal.message}</p>
 
-            {modal.type === 'confirm' ? (
+            {modal.type === 'guest-auth' ? (
+              <div className="modal-buttons guest-auth-buttons">
+                <button
+                  className="modal-cancel"
+                  onClick={() => setModal(null)}
+                >
+                  Continuar jogando
+                </button>
+                <button
+                  className="modal-confirm"
+                  onClick={() => navigate('/login')}
+                >
+                  Fazer login
+                </button>
+                <button
+                  className="modal-confirm"
+                  onClick={() => navigate('/cadastro')}
+                >
+                  Criar conta
+                </button>
+              </div>
+            ) : modal.type === 'confirm' ? (
               <div className="modal-buttons">
                 <button
                   className="modal-cancel"
