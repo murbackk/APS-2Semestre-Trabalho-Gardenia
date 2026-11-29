@@ -275,9 +275,9 @@ export default function Garden() {
           setCoins(data.coins)
           setDeadPlants(data.dead_plants ?? 0)
           setInventory({
-          ...INITIAL_INVENTORY,
-          ...(data.inventory || {}),
-        })
+            ...INITIAL_INVENTORY,
+            ...(data.inventory || {}),
+          })
           setPlots(preparePlots(data.plots))
           setDreamPlots(
             preparePlots(data.dream_plots || INITIAL_PLOTS)
@@ -401,8 +401,8 @@ export default function Garden() {
     setPlots((previous) =>
       previous.map((plot) =>
         expiredIds.has(plot.id) &&
-        plot.plant &&
-        now - (plot.plant.actionStartedAt || now) >= ACTION_TIME
+          plot.plant &&
+          now - (plot.plant.actionStartedAt || now) >= ACTION_TIME
           ? { ...plot, plant: null }
           : plot
       )
@@ -411,8 +411,8 @@ export default function Garden() {
     setDreamPlots((previous) =>
       previous.map((plot) =>
         expiredDreamIds.has(plot.id) &&
-        plot.plant &&
-        now - (plot.plant.actionStartedAt || now) >= ACTION_TIME
+          plot.plant &&
+          now - (plot.plant.actionStartedAt || now) >= ACTION_TIME
           ? { ...plot, plant: null }
           : plot
       )
@@ -475,13 +475,13 @@ export default function Garden() {
           ...plot,
           plant: plot.plant
             ? {
-                ...plot.plant,
-                actionStartedAt: (plot.plant.actionStartedAt || pauseStartedAt) + pausedDuration,
-                plantedAt: (plot.plant.plantedAt || plot.plant.actionStartedAt || pauseStartedAt) + pausedDuration,
-                wateredAt: plot.plant.wateredAt
-                  ? plot.plant.wateredAt + pausedDuration
-                  : null,
-              }
+              ...plot.plant,
+              actionStartedAt: (plot.plant.actionStartedAt || pauseStartedAt) + pausedDuration,
+              plantedAt: (plot.plant.plantedAt || plot.plant.actionStartedAt || pauseStartedAt) + pausedDuration,
+              wateredAt: plot.plant.wateredAt
+                ? plot.plant.wateredAt + pausedDuration
+                : null,
+            }
             : null,
         }))
 
@@ -492,6 +492,12 @@ export default function Garden() {
     setTimerNow(Date.now())
     setPauseStartedAt(null)
     setIsPaused(false)
+  }
+
+  function openSettingsFromPause() {
+    resumeGame()
+    setSettingsOpen(true)
+    setGardenOpen(false)
   }
 
   function addHearts(points) {
@@ -522,25 +528,25 @@ export default function Garden() {
 
   // Comprar sementes
   function buySeed(type) {
-  const seed = SEEDS[type]
+    const seed = SEEDS[type]
 
-  if (coins < seed.price) {
-    setMessage('Você não tem moedas suficientes! 💰')
-    return
+    if (coins < seed.price) {
+      setMessage('Você não tem moedas suficientes! 💰')
+      return
+    }
+
+    setCoins(previous => previous - seed.price)
+
+    setInventory(previous => ({
+      ...previous,
+      [type]: (previous[type] || 0) + 1,
+    }))
+
+    setSelectedSeed(type)
+    setSelectedTool('plant')
+
+    setMessage(`${seed.name} comprada com sucesso! 🌱`)
   }
-
-  setCoins(previous => previous - seed.price)
-
-  setInventory(previous => ({
-    ...previous,
-    [type]: (previous[type] || 0) + 1,
-  }))
-
-  setSelectedSeed(type)
-  setSelectedTool('plant')
-
-  setMessage(`${seed.name} comprada com sucesso! 🌱`)
-}
 
   // Plantar, regar, colher ou remover
   function handlePlotClick(plotId) {
@@ -564,16 +570,16 @@ export default function Garden() {
         previous.map((item) =>
           item.id === plotId
             ? {
-                ...item,
-                plant: {
-                  type: selectedSeed,
-                  stage: 'seed',
-                  watered: false,
-                  plantedAt: Date.now(),
-                  wateredAt: null,
-                  actionStartedAt: Date.now(),
-                },
-              }
+              ...item,
+              plant: {
+                type: selectedSeed,
+                stage: 'seed',
+                watered: false,
+                plantedAt: Date.now(),
+                wateredAt: null,
+                actionStartedAt: Date.now(),
+              },
+            }
             : item
         )
       )
@@ -621,15 +627,15 @@ export default function Garden() {
         previous.map((item) =>
           item.id === plotId
             ? {
-                ...item,
-                plant: {
-                  ...item.plant,
-                  stage: 'watered',
-                  watered: true,
-                  wateredAt: Date.now(),
-                  actionStartedAt: Date.now(),
-                },
-              }
+              ...item,
+              plant: {
+                ...item.plant,
+                stage: 'watered',
+                watered: true,
+                wateredAt: Date.now(),
+                actionStartedAt: Date.now(),
+              },
+            }
             : item
         )
       )
@@ -641,53 +647,53 @@ export default function Garden() {
     }
 
     // COLHER
-   // COLHER
-if (selectedTool === 'harvest') {
-  if (!plot.plant) {
-    setMessage('Não há planta para colher!')
-    return
-  }
+    // COLHER
+    if (selectedTool === 'harvest') {
+      if (!plot.plant) {
+        setMessage('Não há planta para colher!')
+        return
+      }
 
-  if (plot.plant.stage !== 'grown') {
-    setMessage('Espere a planta crescer para colher!')
-    return
-  }
+      if (plot.plant.stage !== 'grown') {
+        setMessage('Espere a planta crescer para colher!')
+        return
+      }
 
-  const flower = SEEDS[plot.plant.type] || SEEDS.girassol
+      const flower = SEEDS[plot.plant.type] || SEEDS.girassol
 
-  updateActivePlots(previous =>
-    previous.map(item =>
-      item.id === plotId
-        ? { ...item, plant: null }
-        : item
-    )
-  )
+      updateActivePlots(previous =>
+        previous.map(item =>
+          item.id === plotId
+            ? { ...item, plant: null }
+            : item
+        )
+      )
 
-  const nextScore = Math.min(activeLimit, hearts + flower.hearts)
-  addHearts(flower.hearts)
+      const nextScore = Math.min(activeLimit, hearts + flower.hearts)
+      addHearts(flower.hearts)
 
-  setCoins(previous => previous + flower.coins)
+      setCoins(previous => previous + flower.coins)
 
-  setMessage(
-    `${flower.name} colhida! +${flower.hearts} ❤️ e +${flower.coins} moedas 💰`
-  )
+      setMessage(
+        `${flower.name} colhida! +${flower.hearts} ❤️ e +${flower.coins} moedas 💰`
+      )
 
-  if (!user?.id) {
-    // A pontuação fica somente no estado em memória do AuthContext.
-    savePendingScore(nextScore)
+      if (!user?.id) {
+        // A pontuação fica somente no estado em memória do AuthContext.
+        savePendingScore(nextScore)
 
-    if (!guestHarvestPromptShown) {
-      setGuestHarvestPromptShown(true)
-      setModal({
-        type: 'guest-auth',
-        title: 'Sua primeira colheita! 🌸',
-        message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
-      })
+        if (!guestHarvestPromptShown) {
+          setGuestHarvestPromptShown(true)
+          setModal({
+            type: 'guest-auth',
+            title: 'Sua primeira colheita! 🌸',
+            message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
+          })
+        }
+      }
+
+      return
     }
-  }
-
-  return
-}
 
     // REMOVER
     if (selectedTool === 'remove') {
@@ -710,33 +716,33 @@ if (selectedTool === 'harvest') {
 
   // Retorna o sprite PNG da fase atual do canteiro.
   function getPlotSprite(plant) {
-  if (!plant) return canteiroVazioImg
+    if (!plant) return canteiroVazioImg
 
-  // Quando a flor crescer, mostra o canteiro correspondente
-  if (plant.stage === 'grown') {
-    const canteiroName = CANTEIRO_FLOWERS[plant.type]
+    // Quando a flor crescer, mostra o canteiro correspondente
+    if (plant.stage === 'grown') {
+      const canteiroName = CANTEIRO_FLOWERS[plant.type]
 
-    return canteiroFlowerByName[canteiroName] || canteiroRegadoImg
+      return canteiroFlowerByName[canteiroName] || canteiroRegadoImg
+    }
+
+    // Planta regada
+    if (plant.wateredAt || plant.stage === 'watered') {
+      return canteiroRegadoImg
+    }
+
+    // Planta crescendo
+    const plantedAt = plant.plantedAt || plant.actionStartedAt || timerNow
+
+    if (
+      plant.stage === 'sprout' ||
+      timerNow - plantedAt >= GROWTH_STAGE_TIME
+    ) {
+      return canteiroCrescendoImg
+    }
+
+    // Semente plantada
+    return canteiroSementeImg
   }
-
-  // Planta regada
-  if (plant.wateredAt || plant.stage === 'watered') {
-    return canteiroRegadoImg
-  }
-
-  // Planta crescendo
-  const plantedAt = plant.plantedAt || plant.actionStartedAt || timerNow
-
-  if (
-    plant.stage === 'sprout' ||
-    timerNow - plantedAt >= GROWTH_STAGE_TIME
-  ) {
-    return canteiroCrescendoImg
-  }
-
-  // Semente plantada
-  return canteiroSementeImg
-}
 
   function getPlotSpriteAlt(plant) {
     if (!plant) return 'Canteiro vazio'
@@ -855,151 +861,154 @@ if (selectedTool === 'harvest') {
 
   return (
     <main
-      className={`garden-screen ${
-        currentGarden === 'dream' ? 'dream-garden-screen' : ''
-      } ${nightMode ? 'night-mode' : ''}`}
+      className={`garden-screen ${currentGarden === 'dream' ? 'dream-garden-screen' : ''
+        } ${nightMode ? 'night-mode' : ''}`}
     >
       <header className="garden-header">
-  <div className="top-hud-bar">
+        <div className="top-hud-bar">
 
-    <div className="resources">
-      <span className="resource-pill">
-        ❤️ {hearts}/{activeLimit}
-      </span>
+          <div className="resources">
+            <span className="resource-pill">
+              ❤️ {hearts}/{activeLimit}
+            </span>
 
-      <span className="resource-pill">
-        💰 {coins}
-      </span>
+            <span className="resource-pill">
+              💰 {coins}
+            </span>
 
-      <span className="resource-pill dead-plants-counter">
-        🥀 {deadPlants}
-      </span>
-    </div>
-
-    <button
-      className="pause-button"
-      onClick={pauseGame}
-      disabled={resetting || isPaused}
-    >
-      ⏸ Pause
-    </button>
-
-    <button
-      type="button"
-      className={`day-night-toggle ${nightMode ? 'is-night' : ''}`}
-      onClick={() => setNightMode((current) => !current)}
-      aria-label={nightMode ? 'Ativar modo diurno' : 'Ativar modo noturno'}
-      aria-pressed={nightMode}
-      title={nightMode ? 'Modo noturno' : 'Modo diurno'}
-    >
-      <span className="toggle-sun">☀</span>
-      <span className="toggle-track"><span className="toggle-thumb" /></span>
-      <span className="toggle-moon">☾</span>
-    </button>
-
-    <div className="settings-wrapper">
-      <button
-        className={`settings-button ${settingsOpen ? 'active' : ''}`}
-        onClick={() => {
-          setSettingsOpen(open => !open)
-          setGardenOpen(false)
-        }}
-        aria-label="Configurações"
-      >
-        ⚙
-      </button>
-
-      {settingsOpen && (
-        <div className="settings-menu">
-          {user?.id && (
-            <Link to="/perfil" onClick={() => setSettingsOpen(false)}>
-              👤 Meu perfil
-            </Link>
-          )}
-
-          <Link to="/ranking" onClick={() => setSettingsOpen(false)}>
-            🏆 Ranking
-          </Link>
-
-          {user?.id ? (
-            <>
-              <button
-                onClick={() => {
-                  setSettingsOpen(false)
-                  handleResetProgress()
-                }}
-                disabled={resetting}
-              >
-                🔄 Reiniciar progresso
-              </button>
-              <Link to="/" onClick={() => setSettingsOpen(false)}>
-                🚪 Sair da conta
-              </Link>
-            </>
-          ) : (
-            <Link to="/login" onClick={() => setSettingsOpen(false)}>
-              🔑 Entrar / criar conta
-            </Link>
-          )}
-        </div>
-      )}
-    </div>
-
-    <button
-      className="garden-menu-button"
-      onClick={() => {
-        setGardenOpen(open => !open)
-        setSettingsOpen(false)
-      }}
-    >
-      🌳 Meus jardins
-    </button>
-
-  </div>
-</header>
-      <section className="garden-content">
-        {gardenOpen && (
-          <div className="garden-menu">
-            <div
-              className={`garden-option ${
-                currentGarden === 'garden' ? 'active' : ''
-              }`}
-              role="button"
-              tabIndex={0}
-              onClick={() => selectGarden('garden')}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') selectGarden('garden')
-              }}
-              style={{ cursor: 'pointer' }}
-            >
-              <span>🌻</span>
-              <strong>Jardim inicial</strong>
-              <small>Desbloqueado</small>
-            </div>
-
-            <div
-              className={`garden-option ${
-                currentGarden === 'dream' ? 'active' : ''
-              } ${!dreamGardenUnlocked ? 'locked' : ''}`}
-              role="button"
-              tabIndex={dreamGardenUnlocked ? 0 : -1}
-              onClick={() => selectGarden('dream')}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') selectGarden('dream')
-              }}
-              style={{
-                cursor: dreamGardenUnlocked ? 'pointer' : 'not-allowed',
-              }}
-            >
-              <span>🌸</span>
-              <strong>Dream Garden</strong>
-              <small>
-                {dreamGardenUnlocked ? 'Desbloqueado' : '🔒 1000 ❤️'}
-              </small>
-            </div>
+            <span className="resource-pill dead-plants-counter">
+              🥀 {deadPlants}
+            </span>
           </div>
-        )}
 
+          <button
+            className="pause-button"
+            onClick={pauseGame}
+            disabled={resetting || isPaused}
+            aria-label="Pausar jogo"
+            title="Pausar"
+          >
+            <span className="pause-icon">II</span>
+          </button>
+
+
+
+          <button
+            type="button"
+            className={`day-night-toggle ${nightMode ? 'is-night' : ''}`}
+            onClick={() => setNightMode((current) => !current)}
+            aria-label={nightMode ? 'Ativar modo diurno' : 'Ativar modo noturno'}
+            aria-pressed={nightMode}
+            title={nightMode ? 'Modo noturno' : 'Modo diurno'}
+          >
+            <span className="toggle-sun">☀</span>
+            <span className="toggle-track"><span className="toggle-thumb" /></span>
+            <span className="toggle-moon">☾</span>
+          </button>
+
+          <div className="settings-wrapper">
+            <button
+              className={`settings-button ${settingsOpen ? 'active' : ''}`}
+              onClick={() => {
+                setSettingsOpen(open => !open)
+                setGardenOpen(false)
+              }}
+              aria-label="Configurações"
+            >
+              ⚙
+            </button>
+
+            {settingsOpen && (
+              <div className="settings-menu">
+                {user?.id && (
+                  <Link to="/perfil" onClick={() => setSettingsOpen(false)}>
+                    👤 Meu perfil
+                  </Link>
+                )}
+
+                <Link to="/ranking" onClick={() => setSettingsOpen(false)}>
+                  🏆 Ranking
+                </Link>
+
+                {user?.id ? (
+                  <>
+                    <button
+                      onClick={() => {
+                        setSettingsOpen(false)
+                        handleResetProgress()
+                      }}
+                      disabled={resetting}
+                    >
+                      🔄 Reiniciar progresso
+                    </button>
+                    <Link to="/" onClick={() => setSettingsOpen(false)}>
+                      🚪 Sair do jogo
+                    </Link>
+                  </>
+                ) : (
+                  <Link to="/login" onClick={() => setSettingsOpen(false)}>
+                    🔑 Entrar / criar conta
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="garden-dropdown-wrapper">
+            <button
+              className="garden-menu-button"
+              onClick={() => {
+                setGardenOpen(open => !open)
+                setSettingsOpen(false)
+              }}
+              aria-expanded={gardenOpen}
+            >
+              🌳 Meus jardins
+            </button>
+
+            {gardenOpen && (
+              <div className="garden-menu">
+                <div
+                  className={`garden-option ${currentGarden === 'garden' ? 'active' : ''
+                    }`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => selectGarden('garden')}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter') selectGarden('garden')
+                  }}
+                >
+                  <span>🌻</span>
+                  <strong>Jardim inicial</strong>
+                  <small>Desbloqueado</small>
+                </div>
+
+                <div
+                  className={`garden-option ${currentGarden === 'dream' ? 'active' : ''
+                    } ${!dreamGardenUnlocked ? 'locked' : ''}`}
+                  role="button"
+                  tabIndex={dreamGardenUnlocked ? 0 : -1}
+                  onClick={() => selectGarden('dream')}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter') selectGarden('dream')
+                  }}
+                  style={{
+                    cursor: dreamGardenUnlocked ? 'pointer' : 'not-allowed'
+                  }}
+                >
+                  <span>🌸</span>
+                  <strong>Dream Garden</strong>
+                  <small>
+                    {dreamGardenUnlocked ? 'Desbloqueado' : '🔒 1000 ❤️'}
+                  </small>
+                </div>
+              </div>
+            )}
+          </div>
+
+        </div>
+      </header>
+      <section className="garden-content">
         <div className="garden-message">
           {message}
         </div>
@@ -1011,9 +1020,8 @@ if (selectedTool === 'harvest') {
             return (
               <div className="plot-wrapper" key={plot.id}>
                 <button
-                  className={`plot ${
-                    selectedPlot === plot.id ? 'selected' : ''
-                  }`}
+                  className={`plot ${selectedPlot === plot.id ? 'selected' : ''
+                    }`}
                   onClick={() => {
                     setSelectedPlot(plot.id)
                     handlePlotClick(plot.id)
@@ -1098,76 +1106,120 @@ if (selectedTool === 'harvest') {
             </button>
           </div>
 
-         {shopOpen && (
-  <div className="shop-content">
-    <h2>🌸 Loja de flores</h2>
+          {shopOpen && (
+            <div className="shop-content">
+              <h2>🌸 Loja de flores</h2>
 
-    <p className="shop-balance">
-      💰 Suas moedas: {coins}
-    </p>
+              <p className="shop-balance">
+                💰 Suas moedas: {coins}
+              </p>
 
-    <div className="flower-shop-grid">
-      {Object.entries(SEEDS).map(([type, flower]) => (
-        <div
-          className={`flower-shop-item ${
-            selectedSeed === type ? 'selected' : ''
-          }`}
-          key={type}
-        >
-          <img src={flower.image} alt={flower.name} />
+              <div className="flower-shop-grid">
+                {Object.entries(SEEDS).map(([type, flower]) => (
+                  <div
+                    className={`flower-shop-item ${selectedSeed === type ? 'selected' : ''
+                      }`}
+                    key={type}
+                  >
+                    <img src={flower.image} alt={flower.name} />
 
-          <strong>{flower.name}</strong>
+                    <strong>{flower.name}</strong>
 
-          <small>
-            Disponíveis: {inventory[type] || 0}
-          </small>
+                    <small>
+                      Disponíveis: {inventory[type] || 0}
+                    </small>
 
-          <div className="flower-rewards">
-            <span>❤️ +{flower.hearts}</span>
-            <span>💰 +{flower.coins}</span>
-          </div>
+                    <div className="flower-rewards">
+                      <span>❤️ +{flower.hearts}</span>
+                      <span>💰 +{flower.coins}</span>
+                    </div>
 
-          <span className="flower-price">
-            🌱 {flower.price} moedas
-          </span>
+                    <span className="flower-price">
+                      🌱 {flower.price} moedas
+                    </span>
 
-          <button
-            onClick={() => buySeed(type)}
-            disabled={coins < flower.price}
-          >
-            Comprar
-          </button>
+                    <button
+                      onClick={() => buySeed(type)}
+                      disabled={coins < flower.price}
+                    >
+                      Comprar
+                    </button>
 
-          <button
-            className="select-flower-button"
-            onClick={() => {
-              setSelectedSeed(type)
-              setSelectedTool('plant')
-              setShopOpen(false)
-              setMessage(`${flower.name} selecionada para plantar!`)
-            }}
-            disabled={(inventory[type] || 0) <= 0}
-          >
-            Selecionar
-          </button>
-        </div>
-      ))}
-    </div>
-  </div>
-)}
+                    <button
+                      className="select-flower-button"
+                      onClick={() => {
+                        setSelectedSeed(type)
+                        setSelectedTool('plant')
+                        setShopOpen(false)
+                        setMessage(`${flower.name} selecionada para plantar!`)
+                      }}
+                      disabled={(inventory[type] || 0) <= 0}
+                    >
+                      Selecionar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       </section>
 
       {isPaused && (
-        <div className="pause-overlay">
-          <div className="pause-content">
-            <h1>Jogo pausado</h1>
-            <button className="pause-resume" onClick={resumeGame}>
-              Voltar
+  <div className="pause-overlay">
+    <div className="pause-content">
+
+      <button
+        className="pause-close"
+        onClick={resumeGame}
+        aria-label="Fechar pausa"
+      >
+        ×
+      </button>
+
+      <h1>PAUSADO</h1>
+
+      <button
+        className="pause-action pause-resume"
+        onClick={resumeGame}
+      >
+        <span>▶</span>
+        CONTINUAR
+      </button>
+
+      {user?.id && (
+        <button
+                className="pause-action pause-restart"
+                onClick={() => {
+                  resumeGame()
+                  handleResetProgress()
+                }}
+                disabled={resetting}
+              >
+          <span>↻</span>
+          REINICIAR
+        </button>
+      )}
+
+            <button
+              className="pause-action pause-settings"
+              onClick={openSettingsFromPause}
+            >
+              <span>⚙</span>
+              CONFIGURAÇÕES
             </button>
-            <Link to="/" className="pause-exit">
-              Sair
-            </Link>
+
+            {!user?.id && (
+              <Link
+                to="/login"
+                className="pause-action pause-login"
+                onClick={resumeGame}
+              >
+                <span>🔑</span>
+                ENTRAR OU CRIAR CONTA
+              </Link>
+            )}
+
           </div>
         </div>
       )}

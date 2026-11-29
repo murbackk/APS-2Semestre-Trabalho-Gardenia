@@ -256,3 +256,116 @@
     min-height: 44px;
   }
 }
+
+/* =========================================
+   GARDENIA - NOVO VISUAL DO PERFIL
+========================================= */
+
+.profile-page {
+  position: relative;
+  justify-content: center;
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(34, 73, 37, .15), rgba(34, 73, 37, .25)),
+    url('../assets/fundo-cottage.png') center / cover fixed;
+  padding: 35px 18px;
+}
+
+.profile-back {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  padding: 11px 17px;
+  border: 2px solid #a66a2c;
+  border-radius: 18px;
+  background: #fff4d9;
+  color: #75451f;
+  box-shadow: 0 4px 0 #75451f;
+}
+
+.profile-card {
+  position: relative;
+  width: min(100%, 520px);
+  padding: 34px 38px;
+  border: 7px solid #a66a2c;
+  border-radius: 24px;
+  background: rgba(255, 247, 222, .96);
+  box-shadow:
+    0 7px 0 #75451f,
+    0 14px 35px rgba(35, 62, 28, .35);
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  background: linear-gradient(#c8ed75, #91c944);
+  border: 4px solid #638b35;
+  box-shadow: 0 4px 0 #52762a;
+}
+
+.profile-eyebrow {
+  color: #a2763c;
+}
+
+.profile-card h1 {
+  color: #75451f;
+  text-shadow: 1px 2px 0 #e8cf9d;
+}
+
+.profile-description {
+  color: #876d4d;
+}
+
+.profile-form label {
+  color: #754d2c;
+}
+
+.profile-form input {
+  border: 2px solid #d9b887;
+  border-radius: 13px;
+  background: #fffdf5;
+  color: #65472b;
+}
+
+.profile-save {
+  border: 3px solid #567c25;
+  border-radius: 22px;
+  background: linear-gradient(#b9ed45, #82c91e);
+  box-shadow: 0 5px 0 #557c1d;
+  color: white;
+  text-shadow: 1px 2px 2px #557c1d;
+}
+
+.profile-save:hover:not(:disabled) {
+  background: linear-gradient(#c8f36a, #91d12c);
+  transform: translateY(-2px);
+}
+
+.profile-cancel {
+  border: 2px solid #b79b73;
+  background: #f3e5c8;
+  color: #754d2c;
+}
+
+.profile-logout {
+  border: 2px solid #b85b4d;
+  background: #fff0e8;
+  color: #a3483c;
+  border-radius: 18px;
+}
+
+.profile-divider {
+  background: #d9bd91;
+}
+
+@media (max-width: 520px) {
+  .profile-page {
+    background-attachment: scroll;
+  }
+
+  .profile-card {
+    padding: 28px 20px;
+    border-width: 5px;
+  }
+}
+
