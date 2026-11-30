@@ -330,3 +330,56 @@
     font-size: 39px;
   }
 }
+
+
+/* Modo noturno - Ranking */
+.ranking-page.night-mode {
+  background:
+    linear-gradient(rgba(9, 16, 30, .68), rgba(9, 16, 30, .76)),
+    url('../assets/fundo-cottage.png') center / cover fixed;
+  color: #e5e9f4;
+}
+
+.ranking-page.night-mode .ranking-card {
+  background: rgba(35, 43, 61, .97);
+  border-color: #66718c;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .48);
+}
+
+.ranking-page.night-mode .ranking-back { color: #b7c7e5; }
+.ranking-page.night-mode .ranking-back:hover { color: #e5e9f4; }
+.ranking-page.night-mode .ranking-eyebrow { color: #aebbd5; }
+.ranking-page.night-mode .ranking-heading h1 { color: #e5e9f4; }
+.ranking-page.night-mode .ranking-subtitle,
+.ranking-page.night-mode .ranking-feedback,
+.ranking-page.night-mode .ranking-empty { color: #b7c0d4; }
+
+.ranking-page.night-mode .ranking-my-position {
+  background: #3b4965;
+  color: #e5e9f4;
+}
+
+.ranking-page.night-mode .ranking-table-wrapper { border-color: #596783; }
+.ranking-page.night-mode .ranking-table th {
+  background: #465675;
+  color: #f0f3fa;
+  border-bottom-color: #596783;
+}
+.ranking-page.night-mode .ranking-table td {
+  color: #d4dced;
+  border-bottom-color: #46516b;
+}
+.ranking-page.night-mode .ranking-current-user { background: #3b4c5e; }
+.ranking-page.night-mode .ranking-you { background: #7187b0; color: #fff; }
+.ranking-page.night-mode .ranking-error { background: #563b48; color: #f2cbd5; }
+.ranking-page.night-mode .ranking-error button,
+.ranking-page.night-mode .ranking-refresh {
+  background: #657b91;
+  color: #fff;
+}
+.ranking-page.night-mode .ranking-error button:hover,
+.ranking-page.night-mode .ranking-refresh:hover:not(:disabled) { background: #7c91aa; }
+
+@media (max-width: 520px) {
+  .ranking-page.night-mode { background-attachment: scroll; }
+}

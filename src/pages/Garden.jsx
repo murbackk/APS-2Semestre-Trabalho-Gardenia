@@ -176,7 +176,7 @@ export default function Garden() {
   const [shopOpen, setShopOpen] = useState(false)
   const [gardenOpen, setGardenOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [nightMode, setNightMode] = useState(false)
+  const [nightMode, setNightMode] = useState(() => localStorage.getItem('gardenia-night-mode') === 'true')
   const [guestHarvestPromptShown, setGuestHarvestPromptShown] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [pauseStartedAt, setPauseStartedAt] = useState(null)
@@ -896,7 +896,11 @@ export default function Garden() {
           <button
             type="button"
             className={`day-night-toggle ${nightMode ? 'is-night' : ''}`}
-            onClick={() => setNightMode((current) => !current)}
+            onClick={() => setNightMode((current) => {
+              const nextMode = !current
+              localStorage.setItem('gardenia-night-mode', String(nextMode))
+              return nextMode
+            })}
             aria-label={nightMode ? 'Ativar modo diurno' : 'Ativar modo noturno'}
             aria-pressed={nightMode}
             title={nightMode ? 'Modo noturno' : 'Modo diurno'}

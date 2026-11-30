@@ -9,6 +9,7 @@ function Ranking() {
   const [players, setPlayers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const nightMode = localStorage.getItem('gardenia-night-mode') === 'true'
 
   async function loadRanking() {
     setLoading(true)
@@ -32,7 +33,7 @@ function Ranking() {
   const myPosition = players.findIndex((player) => player.userId === user?.id)
 
   return (
-    <main className="ranking-page">
+    <main className={`ranking-page ${nightMode ? 'night-mode' : ''}`}>
       <section className="ranking-card">
         <Link to="/jogo" className="ranking-back">← Voltar ao jardim</Link>
 

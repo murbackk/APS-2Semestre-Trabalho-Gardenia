@@ -22,6 +22,7 @@ function Perfil() {
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const nightMode = localStorage.getItem('gardenia-night-mode') === 'true'
 
   async function handleSave(e) {
     e.preventDefault()
@@ -73,7 +74,7 @@ function Perfil() {
   }
 
   return (
-    <main className="profile-page">
+    <main className={`profile-page ${nightMode ? 'night-mode' : ''}`}>
       <Link to="/jogo" className="profile-back">← Voltar ao jardim</Link>
 
       <section className="profile-card">

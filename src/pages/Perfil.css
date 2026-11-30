@@ -369,3 +369,78 @@
   }
 }
 
+
+
+/* Modo noturno - Perfil */
+.profile-page.night-mode {
+  background-image:
+    linear-gradient(rgba(9, 16, 30, .66), rgba(9, 16, 30, .72)),
+    url('../assets/fundo-cottage.png');
+  color: #e5e9f4;
+}
+
+.profile-page.night-mode .profile-back {
+  background: #303a52;
+  border-color: #66718c;
+  color: #e5e9f4;
+  box-shadow: 0 4px 0 #20283a;
+}
+
+.profile-page.night-mode .profile-card {
+  background: rgba(35, 43, 61, .97);
+  border-color: #66718c;
+  box-shadow: 0 7px 0 #20283a, 0 14px 35px rgba(0, 0, 0, .48);
+}
+
+.profile-page.night-mode .profile-avatar {
+  background: #465675;
+  border-color: #8290ad;
+  box-shadow: 0 4px 0 #303a52;
+}
+
+.profile-page.night-mode .profile-eyebrow { color: #aebbd5; }
+.profile-page.night-mode .profile-card h1 { color: #e5e9f4; text-shadow: none; }
+.profile-page.night-mode .profile-description,
+.profile-page.night-mode .profile-form small { color: #b7c0d4; }
+.profile-page.night-mode .profile-form label { color: #dce4f4; }
+
+.profile-page.night-mode .profile-form input {
+  background: #252f45;
+  border-color: #66718c;
+  color: #f0f3fa;
+}
+
+.profile-page.night-mode .profile-form input:disabled {
+  background: #303a52;
+  color: #b7c0d4;
+}
+
+.profile-page.night-mode .profile-save {
+  background: linear-gradient(#7187b0, #596f98);
+  border-color: #8290ad;
+  box-shadow: 0 5px 0 #3b4965;
+  color: #fff;
+  text-shadow: none;
+}
+
+.profile-page.night-mode .profile-save:hover:not(:disabled) {
+  background: linear-gradient(#8298c0, #657da8);
+}
+
+.profile-page.night-mode .profile-cancel {
+  background: #46516b;
+  border-color: #687590;
+  color: #e5e9f4;
+}
+
+.profile-page.night-mode .profile-logout {
+  background: #493d50;
+  border-color: #806b85;
+  color: #f0dce8;
+}
+
+.profile-page.night-mode .profile-logout:hover:not(:disabled) { background: #59485f; }
+.profile-page.night-mode .profile-divider { background: #596783; }
+.profile-page.night-mode .profile-success { background: #304b47; color: #c5e5d7; }
+.profile-page.night-mode .profile-error { background: #563b48; color: #f2cbd5; }
+.profile-page.night-mode .profile-notice { background: #4a4650; color: #e7d9b9; }

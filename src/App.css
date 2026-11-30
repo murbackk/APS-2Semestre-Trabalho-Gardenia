@@ -6514,7 +6514,7 @@
   box-sizing: border-box;
 
   /* Desloca o conjunto de canteiros para baixo. */
-  transform: translateY(78px);
+  transform: translateY(160px);
 
 }
 
@@ -6702,7 +6702,7 @@
   box-sizing: border-box;
 
   /* Posicionamento vertical */
-  transform: translateY(80px);
+  transform: translateY(150px);
 }
 
 /* Cada canteiro ocupa sua própria coluna */
@@ -7610,3 +7610,98 @@
 }
 
 
+
+
+/* Modo noturno: somente a cor de fundo da barra de ferramentas */
+.garden-screen.night-mode .tools-toolbar {
+  background: #303a52;
+}
+
+/* =========================================
+   MODO ESCURO - BARRAS E CANTEIROS
+   ========================================= */
+
+.garden-screen.night-mode .top-hud-bar {
+  background: rgba(39, 49, 72, 0.97);
+  border-color: rgba(133, 150, 183, 0.72);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.garden-screen.night-mode .top-hud-bar .resource-pill,
+.garden-screen.night-mode .top-hud-bar .resources span {
+  background: #465471;
+  color: #edf1fa;
+}
+
+.garden-screen.night-mode .top-hud-bar .dead-plants-counter {
+  background: #624858 !important;
+  color: #f3dce5 !important;
+}
+
+.garden-screen.night-mode .top-hud-bar .pause-button {
+  background: #60799f;
+  color: #fff;
+  box-shadow: 0 4px 0 #344764;
+}
+
+.garden-screen.night-mode .top-hud-bar .pause-button:hover {
+  background: #7891b7;
+}
+
+.garden-screen.night-mode .top-hud-bar .settings-button {
+  background: #465471;
+  border-color: #8998b6;
+  color: #f0f3fa;
+}
+
+.garden-screen.night-mode .top-hud-bar .settings-button:hover,
+.garden-screen.night-mode .top-hud-bar .settings-button.active {
+  background: #60708e;
+}
+
+.garden-screen.night-mode .top-hud-bar .garden-menu-button {
+  background: #7189a5;
+  color: #fff;
+}
+
+.garden-screen.night-mode .top-hud-bar .garden-menu-button:hover {
+  background: #879fba;
+}
+
+/* Barra inferior: preserva formato e dimensões, altera apenas a paleta. */
+.garden-screen.night-mode .tools-toolbar::before {
+  background: #303e5b;
+  border: 1px solid rgba(142, 160, 195, 0.55);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.38);
+}
+
+.garden-screen.night-mode .tool-image-button.seeds-button {
+  background: #303e5b;
+  border: 1px solid rgba(142, 160, 195, 0.55);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.28);
+}
+
+.garden-screen.night-mode .tool-image-button.seeds-button:hover,
+.garden-screen.night-mode .tool-image-button.seeds-button.selected {
+  background: #405373;
+}
+
+.garden-screen.night-mode .tool-image-button:hover,
+.garden-screen.night-mode .tool-image-button.selected {
+  background: rgba(143, 163, 199, 0.22);
+}
+
+/* Escurece a arte dos canteiros sem alterar tamanho ou posicionamento. */
+.garden-screen.night-mode .plot-sprite {
+  filter: brightness(0.58) saturate(0.82) contrast(1.08);
+  transition: filter 220ms ease;
+}
+
+.garden-screen.night-mode .plot:hover .plot-sprite {
+  filter: brightness(0.68) saturate(0.88) contrast(1.08);
+}
+
+.garden-screen.night-mode .plot.selected .plot-sprite {
+  filter: brightness(0.7) saturate(0.9) contrast(1.08)
+    drop-shadow(0 0 7px rgba(160, 181, 220, 0.5));
+}
