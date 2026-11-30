@@ -383,3 +383,148 @@
 @media (max-width: 520px) {
   .ranking-page.night-mode { background-attachment: scroll; }
 }
+/* =========================================
+   GARDENIA — RANKING NO MODO ESCURO
+   Visual inspirado na tela Meu Perfil
+========================================= */
+
+/* FUNDO DA PÁGINA */
+.ranking-page.night-mode {
+  background:
+    linear-gradient(rgba(9, 16, 30, .66), rgba(9, 16, 30, .72)),
+    url('../assets/fundo-cottage.png') center / cover fixed;
+  color: #e5e9f4;
+}
+
+/* CARTÃO PRINCIPAL */
+.ranking-page.night-mode .ranking-card {
+  background: rgba(35, 43, 61, .97);
+  border: 7px solid #66718c;
+  border-radius: 24px;
+  box-shadow:
+    0 7px 0 #20283a,
+    0 14px 35px rgba(0, 0, 0, .48);
+}
+
+/* BOTÃO VOLTAR */
+.ranking-page.night-mode .ranking-back {
+  background: #303a52;
+  border: 2px solid #66718c;
+  color: #e5e9f4;
+  box-shadow: 0 4px 0 #20283a;
+}
+
+.ranking-page.night-mode .ranking-back:hover {
+  background: #46516b;
+  color: #ffffff;
+}
+
+/* CABEÇALHO */
+.ranking-page.night-mode .ranking-heading h1 {
+  color: #e5e9f4;
+  text-shadow: none;
+}
+
+.ranking-page.night-mode .ranking-eyebrow {
+  color: #aebbd5;
+}
+
+.ranking-page.night-mode .ranking-subtitle {
+  color: #b7c0d4;
+}
+
+/* ÍCONE DO TROFÉU */
+.ranking-page.night-mode .ranking-icon {
+  background: #465675;
+  border: 4px solid #8290ad;
+  box-shadow: 0 4px 0 #303a52;
+}
+
+/* POSIÇÃO DO JOGADOR */
+.ranking-page.night-mode .ranking-my-position {
+  background: #303a52;
+  border: 2px solid #71809d;
+  border-radius: 13px;
+  color: #e5e9f4;
+}
+
+/* TABELA */
+.ranking-page.night-mode .ranking-table-wrapper {
+  border: 1px solid #596783;
+  border-radius: 13px;
+  overflow-x: auto;
+}
+
+.ranking-page.night-mode .ranking-table th {
+  background: #465675;
+  color: #f0f3fa;
+  border: none;
+}
+
+.ranking-page.night-mode .ranking-table td {
+  background: #303a52;
+  color: #dce4f4;
+  border-top: 2px solid #596783;
+  border-bottom: 2px solid #596783;
+}
+
+/* BORDAS DAS LINHAS */
+.ranking-page.night-mode .ranking-table td:first-child {
+  border-left: 2px solid #596783;
+}
+
+.ranking-page.night-mode .ranking-table td:last-child {
+  border-right: 2px solid #596783;
+}
+
+/* JOGADOR ATUAL */
+.ranking-page.night-mode .ranking-table .ranking-current-user td {
+  background: #465675;
+  border-color: #8290ad;
+  color: #ffffff;
+}
+
+/* ETIQUETA VOCÊ */
+.ranking-page.night-mode .ranking-you {
+  background: #7187b0;
+  color: #ffffff;
+}
+
+/* BOTÃO ATUALIZAR */
+.ranking-page.night-mode .ranking-refresh,
+.ranking-page.night-mode .ranking-error button {
+  border: 3px solid #8290ad;
+  border-radius: 22px;
+  background: linear-gradient(#7187b0, #596f98);
+  box-shadow: 0 5px 0 #3b4965;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+.ranking-page.night-mode .ranking-refresh:hover:not(:disabled),
+.ranking-page.night-mode .ranking-error button:hover {
+  background: linear-gradient(#8298c0, #657da8);
+  transform: translateY(-2px);
+}
+
+/* MENSAGENS */
+.ranking-page.night-mode .ranking-feedback,
+.ranking-page.night-mode .ranking-empty {
+  color: #b7c0d4;
+}
+
+.ranking-page.night-mode .ranking-error {
+  background: #563b48;
+  color: #f2cbd5;
+}
+
+/* CELULARES */
+@media (max-width: 520px) {
+  .ranking-page.night-mode {
+    background-attachment: scroll;
+  }
+
+  .ranking-page.night-mode .ranking-card {
+    border-width: 5px;
+  }
+}

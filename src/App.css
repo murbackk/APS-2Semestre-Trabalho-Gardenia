@@ -7705,3 +7705,617 @@
   filter: brightness(0.7) saturate(0.9) contrast(1.08)
     drop-shadow(0 0 7px rgba(160, 181, 220, 0.5));
 }
+
+/* =========================================
+   GARDENIA - JANELA DE INSTRUCOES
+========================================= */
+.help-button {
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 3px solid #527f60;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #8fbda0, #659b78);
+  color: #fffdf0;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 4px 0 #426b4e;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform .15s ease, filter .15s ease;
+}
+
+.help-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.help-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.instructions-content {
+  width: min(94vw, 680px);
+  max-height: min(88vh, 850px);
+  overflow-y: auto;
+  gap: 14px;
+  padding: 34px 30px 28px;
+  box-sizing: border-box;
+}
+
+.instructions-content h1 {
+  margin: 0;
+  text-align: center;
+}
+
+.instructions-intro {
+  margin: 0 0 4px;
+  color: #66543d;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.instructions-list {
+  display: grid;
+  gap: 11px;
+  width: 100%;
+}
+
+.instruction-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 2px solid rgba(98, 131, 75, .35);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .48);
+  text-align: left;
+}
+
+.instruction-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e5edcf;
+  font-size: 26px;
+}
+
+.instruction-item h2 {
+  margin: 0 0 4px;
+  color: #547640;
+  font-family: Georgia, serif;
+  font-size: 17px;
+}
+
+.instruction-item p {
+  margin: 0;
+  color: #5e513f;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.instructions-tip {
+  width: 100%;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #e8edcf;
+  color: #536d3e;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.instructions-content .pause-action {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .instructions-content {
+    width: 96vw;
+    max-height: 90vh;
+    padding: 30px 15px 20px;
+    gap: 11px;
+  }
+
+  .instruction-item {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .instruction-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+  }
+
+  .instruction-item h2 {
+    font-size: 15px;
+  }
+
+  .instruction-item p {
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   AJUSTES DOS BOTÕES SUPERIORES
+========================================= */
+
+/* Botão de pausa no estilo de Configurações */
+.top-hud-bar .pause-button {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #b99b78;
+  border-radius: 50%;
+
+  background: #fff1dc;
+  color: #795338;
+
+  box-shadow: none;
+  transition: 0.2s;
+}
+
+.top-hud-bar .pause-button:hover:not(:disabled) {
+  background: #e5cba9;
+  transform: scale(1.05);
+}
+
+/* Botão COMO JOGAR */
+.top-hud-bar .help-button {
+  min-height: 43px;
+  padding: 0 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #b99b78;
+  border-radius: 25px;
+
+  background: #fff1dc;
+  color: #795338;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+
+  box-shadow: none;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.top-hud-bar .help-button:hover:not(:disabled) {
+  background: #e5cba9;
+  transform: scale(1.03);
+}
+
+/* =========================================
+   CORREÇÃO DA JANELA COMO JOGAR
+========================================= */
+
+.pause-overlay {
+  align-items: flex-start;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.instructions-content {
+  margin: auto;
+  width: min(94vw, 680px);
+
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 54px 30px 28px;
+  box-sizing: border-box;
+
+  overscroll-behavior: contain;
+}
+
+/* Botão de fechar dentro da janela */
+.instructions-content .pause-close {
+  top: 8px;
+  right: 8px;
+}
+
+/* Ajustes para telas menores */
+@media (max-width: 600px) {
+  .top-hud-bar .pause-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .top-hud-bar .help-button {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .instructions-content {
+    width: 96vw;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 48px 15px 20px;
+  }
+}
+
+/* Modo noturno */
+.garden-screen.night-mode .top-hud-bar .pause-button,
+.garden-screen.night-mode .top-hud-bar .help-button {
+  background: #465471;
+  border-color: #8998b6;
+  color: #f0f3fa;
+  box-shadow: none;
+}
+
+.garden-screen.night-mode .top-hud-bar .pause-button:hover:not(:disabled),
+.garden-screen.night-mode .top-hud-bar .help-button:hover:not(:disabled) {
+  background: #60708e;
+}
+/* BOTÃO COMO JOGAR */
+.top-hud-bar .help-button {
+  width: auto;
+  min-width: 112px;
+  height: 43px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  border: 2px solid #b99b78;
+  border-radius: 25px;
+  background: #fff1dc;
+  color: #795338;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1;
+  white-space: nowrap;
+
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.top-hud-bar .help-button:hover:not(:disabled) {
+  background: #e5cba9;
+  transform: scale(1.03);
+}
+
+
+/* JANELA COMO JOGAR */
+.pause-overlay {
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.pause-content.instructions-content {
+  width: min(94vw, 680px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 54px 30px 28px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+
+.instructions-content .pause-close {
+  top: 8px;
+  right: 8px;
+}
+
+
+/* AJUSTES PARA CELULARES */
+@media (max-width: 600px) {
+  .top-hud-bar .help-button {
+    min-width: 96px;
+    height: 38px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .pause-content.instructions-content {
+    width: 96vw;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 48px 15px 20px;
+  }
+}
+/* CORREÇÃO DA JANELA COMO JOGAR */
+.pause-content.instructions-content {
+  display: flex;
+  flex-direction: column;
+
+  /* Começa pelo título, sem centralizar o conteúdo verticalmente */
+  justify-content: flex-start;
+  align-items: stretch;
+
+  width: min(94vw, 680px);
+  height: auto;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 55px 30px 28px;
+  gap: 14px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* TÍTULO COMO JOGAR */
+.instructions-content h1 {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+
+  margin: 0 0 4px;
+  padding: 5px 0;
+
+  color: #547640;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 900;
+  text-align: center;
+}
+
+/* TEXTO ABAIXO DO TÍTULO */
+.instructions-content .instructions-intro {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  margin: 0 0 10px;
+
+  text-align: center;
+}
+
+/* LISTA DE INSTRUÇÕES */
+.instructions-content .instructions-list {
+  display: grid;
+  flex-shrink: 0;
+  width: 100%;
+  gap: 11px;
+}
+
+/* BOTÃO DE FECHAR */
+.instructions-content .pause-close {
+  top: 8px;
+  right: 8px;
+}
+
+/* CELULARES */
+@media (max-width: 600px) {
+  .pause-content.instructions-content {
+    width: 96vw;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 50px 15px 20px;
+    gap: 11px;
+  }
+
+  .instructions-content h1 {
+    font-size: 28px;
+  }
+
+  .instructions-content .instructions-intro {
+    font-size: 16px;
+  }
+}
+/* IMAGENS DOS ÍCONES DAS INSTRUÇÕES */
+.instruction-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.instruction-icon img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+/* BOTÃO DE FECHAR A LOJA */
+.shop-content {
+  position: relative;
+}
+
+.shop-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 5;
+
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #b47b43;
+  border-radius: 50%;
+  background: #fff1dc;
+  color: #795338;
+
+  font-size: 27px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.shop-close:hover {
+  background: #e5cba9;
+  transform: scale(1.08);
+}
+/* =========================================
+   GARDENIA - JANELAS E MENUS NO MODO ESCURO
+========================================= */
+
+/* FUNDO DAS JANELAS */
+.garden-screen.night-mode .pause-overlay {
+  background: rgba(5, 10, 25, 0.82);
+}
+
+/* MENU DE PAUSA E INSTRUÇÕES */
+.garden-screen.night-mode .pause-overlay .pause-content {
+  background: linear-gradient(145deg, #303b55, #202a40);
+  border-color: #71809d;
+  box-shadow:
+    0 8px 0 #151d30,
+    0 15px 35px rgba(0, 0, 0, 0.55);
+}
+
+/* TÍTULOS */
+.garden-screen.night-mode .pause-content h1 {
+  color: #d5e3bb;
+  text-shadow: 2px 2px 0 #465875;
+}
+
+/* BOTÃO X */
+.garden-screen.night-mode .pause-content .pause-close {
+  background: #667b9e;
+  border-color: #9aaac7;
+  color: #fff;
+  box-shadow: 0 4px 0 #354765;
+}
+
+/* BOTÕES DO MENU DE PAUSA */
+.garden-screen.night-mode .pause-content .pause-resume {
+  background: linear-gradient(180deg, #789caa, #4f7188);
+  border-color: #8caebe;
+  box-shadow: 0 5px 0 #354f65;
+}
+
+.garden-screen.night-mode .pause-content .pause-restart {
+  background: linear-gradient(180deg, #a58a70, #78634f);
+  border-color: #c2a78a;
+  box-shadow: 0 5px 0 #514333;
+}
+
+.garden-screen.night-mode .pause-content .pause-settings {
+  background: linear-gradient(180deg, #758eae, #526b91);
+  border-color: #9aaccb;
+  box-shadow: 0 5px 0 #354968;
+}
+
+/* TEXTO INTRODUTÓRIO DAS INSTRUÇÕES */
+.garden-screen.night-mode .instructions-intro {
+  color: #d4dbea;
+}
+
+/* CARTÕES DAS INSTRUÇÕES */
+.garden-screen.night-mode .instruction-item {
+  background: #3b4964;
+  border-color: #647796;
+}
+
+.garden-screen.night-mode .instruction-item h2 {
+  color: #d2e5b8;
+}
+
+.garden-screen.night-mode .instruction-item p {
+  color: #e0e5ef;
+}
+
+/* ÍCONES */
+.garden-screen.night-mode .instruction-icon {
+  background: #53627c;
+}
+
+/* DICA DAS INSTRUÇÕES */
+.garden-screen.night-mode .instructions-tip {
+  background: #465875;
+  color: #e0e9c9;
+}
+
+/* =========================================
+   MENU DE CONFIGURAÇÕES
+========================================= */
+
+.garden-screen.night-mode .settings-menu {
+  background: #303b55;
+  border-color: #7184a5;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.garden-screen.night-mode .settings-menu a,
+.garden-screen.night-mode .settings-menu button {
+  color: #e0e7f3;
+  background: transparent;
+}
+
+.garden-screen.night-mode .settings-menu a:hover,
+.garden-screen.night-mode .settings-menu button:hover {
+  background: #4a5b79;
+  color: #ffffff;
+}
+
+/* =========================================
+   MENU MEUS JARDINS
+========================================= */
+
+.garden-screen.night-mode .garden-menu {
+  background: #303b55;
+  border: 2px solid #7184a5;
+  color: #e0e7f3;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.garden-screen.night-mode .garden-option {
+  color: #e0e7f3;
+}
+
+.garden-screen.night-mode .garden-option.active {
+  background: #4a5b79;
+  color: #ffffff;
+}
+
+.garden-screen.night-mode .garden-option.unlocked {
+  background: #3c594f;
+  border-color: #739b83;
+  color: #e2f1e4;
+}
+
+.garden-screen.night-mode .garden-option.locked {
+  background: #283349;
+  color: #aab5ca;
+  opacity: 0.75;
+}

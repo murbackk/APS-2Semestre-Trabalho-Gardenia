@@ -180,6 +180,7 @@ export default function Garden() {
   const [nightMode, setNightMode] = useState(() => localStorage.getItem('gardenia-night-mode') === 'true')
   const [guestHarvestPromptShown, setGuestHarvestPromptShown] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(false)
   const [pauseStartedAt, setPauseStartedAt] = useState(null)
 
   const [selectedPlot, setSelectedPlot] = useState(null)
@@ -463,8 +464,15 @@ export default function Garden() {
   ])
 
   function pauseGame() {
+    setInstructionsOpen(false)
     setPauseStartedAt(Date.now())
     setIsPaused(true)
+  }
+
+  function openInstructions() {
+    setPauseStartedAt(Date.now())
+    setIsPaused(true)
+    setInstructionsOpen(true)
   }
 
   function resumeGame() {
@@ -501,25 +509,25 @@ export default function Garden() {
     setGardenOpen(false)
   }
 
-  
-async function addHearts(points) {
-  const nextScore = Math.min(activeLimit, hearts + points)
 
-  setHearts(nextScore)
+  async function addHearts(points) {
+    const nextScore = Math.min(activeLimit, hearts + points)
 
-  try {
-    if (user?.id) {
-      // Jogador autenticado: envia diretamente ao Supabase.
-      await submitScore(nextScore)
-    } else {
-      // Visitante: mantém a pontuação pendente.
-      savePendingScore(nextScore)
+    setHearts(nextScore)
+
+    try {
+      if (user?.id) {
+        // Jogador autenticado: envia diretamente ao Supabase.
+        await submitScore(nextScore)
+      } else {
+        // Visitante: mantém a pontuação pendente.
+        savePendingScore(nextScore)
+      }
+    } catch (error) {
+      console.error('Erro ao enviar pontuação ao ranking:', error)
+      setMessage('Pontuação salva no jardim, mas houve um erro ao atualizar o ranking.')
     }
-  } catch (error) {
-    console.error('Erro ao enviar pontuação ao ranking:', error)
-    setMessage('Pontuação salva no jardim, mas houve um erro ao atualizar o ranking.')
   }
-}
 
 
   // Alternar entre os jardins
@@ -694,14 +702,14 @@ async function addHearts(points) {
       )
 
       if (!user?.id && !guestHarvestPromptShown) {
-  setGuestHarvestPromptShown(true)
+        setGuestHarvestPromptShown(true)
 
-  setModal({
-    type: 'guest-auth',
-    title: 'Sua primeira colheita! 🌸',
-    message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
-  })
-}
+        setModal({
+          type: 'guest-auth',
+          title: 'Sua primeira colheita! 🌸',
+          message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
+        })
+      }
 
       return
     }
@@ -902,7 +910,16 @@ async function addHearts(points) {
             <span className="pause-icon">II</span>
           </button>
 
-
+          <button
+            type="button"
+            className="help-button"
+            onClick={openInstructions}
+            disabled={resetting || isPaused}
+            aria-label="Como jogar"
+            title="Como jogar?"
+          >
+            Como jogar?
+          </button>
 
           <button
             type="button"
@@ -1123,6 +1140,15 @@ async function addHearts(points) {
 
           {shopOpen && (
             <div className="shop-content">
+              <button
+                type="button"
+                className="shop-close"
+                onClick={() => setShopOpen(false)}
+                aria-label="Fechar loja"
+                title="Fechar loja"
+              >
+                ×
+              </button>
               <h2>🌸 Loja de flores</h2>
 
               <p className="shop-balance">
@@ -1181,61 +1207,134 @@ async function addHearts(points) {
       </section>
 
       {isPaused && (
-  <div className="pause-overlay">
-    <div className="pause-content">
+        <div className="pause-overlay">
+          {instructionsOpen ? (
+            <div className="pause-content instructions-content" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
+              <button className="pause-close" onClick={resumeGame} aria-label="Fechar instruções">×</button>
+              <h1 id="instructions-title">COMO JOGAR</h1>
+              <p className="instructions-intro">Cuide das suas plantas, colha flores e conquiste corações para evoluir seu jardim!</p>
 
-      <button
-        className="pause-close"
-        onClick={resumeGame}
-        aria-label="Fechar pausa"
-      >
-        ×
-      </button>
+              <div className="instructions-list">
+                <article className="instruction-item">
+                  <span className="instruction-icon">
+                    <img src={plantarImg} alt="Plantar" />
+                  </span>
+                  <div>
+                    <h2>1. Plante suas sementes</h2>
+                    <p>Escolha <strong>Plantar</strong>, selecione uma semente na loja e clique em um canteiro vazio. Cada plantio rende <strong>+10 corações</strong>.</p>
+                  </div>
+                </article>
 
-      <h1>PAUSADO</h1>
+                <article className="instruction-item">
+                  <span className="instruction-icon"><img src={canteiroCrescendoImg} alt="Cresendo" /></span>
+                  <div>
+                    <h2>2. Aguarde a muda crescer</h2>
+                    <p>Depois de plantar, espere <strong>30 segundos</strong> para a muda ficar pronta para ser regada.</p>
+                  </div>
+                </article>
 
-      <button
-        className="pause-action pause-resume"
-        onClick={resumeGame}
-      >
-        <span>▶</span>
-        CONTINUAR
-      </button>
+                <article className="instruction-item">
+                  <span className="instruction-icon">
+                    <img src={regarImg} alt="Regador" />
+                  </span>
+                  <div>
+                    <h2>3. Regue suas plantas</h2>
+                    <p>Selecione <strong>Regar</strong> e clique na muda. Você ganha <strong>+5 corações e +25 moedas</strong>. Aguarde mais 30 segundos para a flor crescer.</p>
+                  </div>
+                </article>
 
-      {user?.id && (
-        <button
-                className="pause-action pause-restart"
-                onClick={() => {
-                  resumeGame()
-                  handleResetProgress()
-                }}
-                disabled={resetting}
-              >
-          <span>↻</span>
-          REINICIAR
-        </button>
-      )}
+                <article className="instruction-item">
+                  <span className="instruction-icon">
+                    <img src={colherImg} alt="Colher" />
+                  </span>
+                  <div>
+                    <h2>4. Colha suas flores</h2>
+                    <p>Quando a flor estiver pronta, selecione <strong>Colher</strong> e clique nela. Cada espécie oferece uma quantidade própria de corações e moedas.</p>
+                  </div>
+                </article>
 
-            <button
-              className="pause-action pause-settings"
-              onClick={openSettingsFromPause}
-            >
-              <span>⚙</span>
-              CONFIGURAÇÕES
-            </button>
+                <article className="instruction-item">
+                  <span className="instruction-icon">
+                    <img src={seedsImg} alt="Sementes" />
+                  </span>
+                  <div>
+                    <h2>5. Compre novas sementes</h2>
+                    <p>Abra a loja <strong>Sementes</strong> para conferir os preços e as recompensas. Use suas moedas para comprar sementes.</p>
+                  </div>
+                </article>
 
-            {!user?.id && (
-              <Link
-                to="/login"
-                className="pause-action pause-login"
-                onClick={resumeGame}
-              >
-                <span>🔑</span>
-                ENTRAR OU CRIAR CONTA
-              </Link>
-            )}
+                <article className="instruction-item">
+                  <span className="instruction-icon">
+                    <img src={removerImg} alt="Remover" />
+                  </span>
+                  <div>
+                    <h2>6. Organize seus canteiros</h2>
+                    <p>Use a ferramenta <strong>Remover</strong> para retirar uma planta de um canteiro e liberar espaço.</p>
+                  </div>
+                </article>
 
-          </div>
+                <article className="instruction-item">
+                  <span className="instruction-icon">❤️</span>
+                  <div>
+                    <h2>7. Desbloqueie o Dream Garden</h2>
+                    <p>Acumule <strong>1.000 corações</strong> para desbloquear o Dream Garden e continuar sua jornada em um novo jardim.</p>
+                  </div>
+                </article>
+
+                <article className="instruction-item">
+                  <span className="instruction-icon">🌳</span>
+                  <div>
+                    <h2>8. Acesse Meus jardins</h2>
+                    <p>Abra <strong>Meus jardins</strong> para alternar entre o Jardim inicial e o Dream Garden, quando ele estiver desbloqueado.</p>
+                  </div>
+                </article>
+
+                <article className="instruction-item">
+                  <span className="instruction-icon">👤</span>
+                  <div>
+                    <h2>9. Acesse seu perfil</h2>
+                    <p>Abra as configurações e selecione <strong>Meu perfil</strong> para visualizar suas informações.</p>
+                  </div>
+                </article>
+
+                <article className="instruction-item">
+                  <span className="instruction-icon">🏆</span>
+                  <div>
+                    <h2>10. Consulte o ranking</h2>
+                    <p>Nas configurações, selecione <strong>Ranking</strong> para conferir sua posição.</p>
+                  </div>
+                </article>
+
+                <article className="instruction-item">
+                  <span className="instruction-icon">↻</span>
+                  <div>
+                    <h2>11. Reinicie seu jogo</h2>
+                    <p>Nas configurações ou no menu de pausa, escolha <strong>Reiniciar progresso</strong>. Seu jardim voltará ao início, mas seu perfil e sua pontuação no ranking serão preservados. Essa opção está disponível para jogadores com conta.</p>
+                  </div>
+                </article>
+
+                <article className="instruction-item">
+                  <span className="instruction-icon">🚪</span>
+                  <div>
+                    <h2>12. Sair do jogo</h2>
+                    <p>Para sair do jogo, abra as configurações e selecione <strong>Sair do jogo</strong>.</p>
+                  </div>
+                </article>
+              </div>
+
+              <p className="instructions-tip">Dica: use a pausa sempre que precisar de um intervalo. O tempo de crescimento das plantas também fica pausado.</p>
+              <button className="pause-action pause-resume" onClick={resumeGame}><span>▶</span> VOLTAR AO JOGO</button>
+            </div>
+          ) : (
+            <div className="pause-content">
+              <button className="pause-close" onClick={resumeGame} aria-label="Fechar pausa">×</button>
+              <h1>PAUSADO</h1>
+              <button className="pause-action pause-resume" onClick={resumeGame}><span>▶</span> CONTINUAR</button>
+              {user?.id && <button className="pause-action pause-restart" onClick={() => { resumeGame(); handleResetProgress() }} disabled={resetting}><span>↻</span> REINICIAR</button>}
+              <button className="pause-action pause-settings" onClick={openSettingsFromPause}><span>⚙</span> CONFIGURAÇÕES</button>
+              {!user?.id && <Link to="/login" className="pause-action pause-login" onClick={resumeGame}><span>🔑</span> ENTRAR OU CRIAR CONTA</Link>}
+            </div>
+          )}
         </div>
       )}
 
