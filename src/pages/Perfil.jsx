@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuth } from '../context/AuthContext'
@@ -17,6 +17,9 @@ function Perfil() {
 
   const nomeAtual = user?.user_metadata?.display_name || ''
   const [displayName, setDisplayName] = useState(nomeAtual)
+  useEffect(() => {
+  setDisplayName(user?.user_metadata?.display_name || '')
+}, [user?.user_metadata?.display_name])
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')

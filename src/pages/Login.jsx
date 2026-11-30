@@ -64,14 +64,12 @@ function Login() {
 
       <section className="login-container">
 
-        {/* Placa Gardenia */}
         <img
           src={placaLogin}
           alt="Gardenia"
           className="login-sign"
         />
 
-        {/* Formulário */}
         <div className="login-content">
 
           <h2>Bem-vindo de volta!</h2>
@@ -122,13 +120,6 @@ function Login() {
               </small>
             )}
 
-            {/* Recuperação de senha */}
-            <div className="forgot-password">
-              <Link to="/recuperar-senha">
-                Esqueceu sua senha?
-              </Link>
-            </div>
-
             {message && (
               <p className="login-error">
                 {message}
@@ -166,6 +157,7 @@ function Login() {
         </div>
 
       </section>
+
     </main>
   )
 }

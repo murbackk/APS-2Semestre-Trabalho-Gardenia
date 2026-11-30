@@ -1,8 +1,11 @@
+
 import { supabase } from '../lib/supabase'
 
 // Salva ou atualiza o recorde do jogador autenticado.
 export async function submitScore(score) {
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user }
+  } = await supabase.auth.getUser()
 
   if (!user) {
     throw new Error('É necessário estar autenticado.')
@@ -15,8 +18,61 @@ export async function submitScore(score) {
   if (error) throw error
 }
 
-// Consulta as pontuações em ordem decrescente.
+// Atualiza o nome do jogador na tabela consultada pelo ranking.
+ 
+export async function updateRankingProfile(userId, displayName) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .upsert(
+      {
+        id: userId,
+        display_name: displayName.trim()
+      },
+      {
+        onConflict: 'id'
+      }
+    )
+    .select()
+    .single()
 
+  if (error) {
+    console.error('Erro ao atualizar nome no perfil:', error)
+    throw error
+  }
+
+  return data
+}
+
+// Mantém o ranking sincronizado com alterações no banco.
+export function subscribeToRanking(onChange) {
+  const channel = supabase
+    .channel('ranking-live-updates')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'scores'
+      },
+      onChange
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'profiles'
+      },
+      onChange
+    )
+    .subscribe()
+
+  return () => {
+    supabase.removeChannel(channel)
+  }
+}
+
+// Consulta as pontuações em ordem decrescente.
 export async function getRanking() {
   const pageSize = 1000
   let allData = []
@@ -56,4 +112,3 @@ export async function getRanking() {
     }
   })
 }
-

@@ -700,7 +700,7 @@
 .login-sign {
 
   position: absolute;
-
+  transform: translateY(-80px);
 
 
   width: 98%;
@@ -712,7 +712,7 @@
   object-fit: contain;
 
 
-
+  
   z-index: 1;
 
   pointer-events: none;

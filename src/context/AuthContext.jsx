@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -7,7 +8,10 @@ import {
 } from 'react'
 
 import { supabase } from '../lib/supabase'
-import { submitScore } from '../services/rankingService'
+import {
+  submitScore,
+  updateRankingProfile
+} from '../services/rankingService'
 
 const AuthContext = createContext(null)
 
@@ -124,21 +128,44 @@ export function AuthProvider({ children }) {
     return data
   }
 
-  async function updateProfile(displayName) {
-    const { data, error } = await supabase.auth.updateUser({
-      data: { display_name: displayName }
-    })
-
-    if (error) throw error
-
-    if (data?.user) {
-      setSession((currentSession) => currentSession
-        ? { ...currentSession, user: data.user }
-        : currentSession)
-    }
-
-    return data
+  // Atualiza o nome no perfil e nos metadados da conta.
+  
+async function updateProfile(displayName) {
+  if (!user) {
+    throw new Error('Usuário não autenticado.')
   }
+
+  const name = displayName.trim()
+
+  if (!name) {
+    throw new Error('O nome não pode ficar vazio.')
+  }
+
+  // Atualiza a tabela profiles.
+  await updateRankingProfile(user.id, name)
+
+  // Atualiza também os metadados do usuário.
+  const { data, error } = await supabase.auth.updateUser({
+    data: {
+      display_name: name
+    }
+  })
+
+  if (error) {
+    throw error
+  }
+
+  if (data.user) {
+    setSession(current =>
+      current
+        ? { ...current, user: data.user }
+        : current
+    )
+  }
+
+  return data
+}
+
 
   async function logout() {
     const { error } = await supabase.auth.signOut()

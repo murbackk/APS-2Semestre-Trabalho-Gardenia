@@ -6,6 +6,7 @@ import {
   loadGameProgress,
   saveGameProgress,
 } from '../services/gameProgressService'
+import { submitScore } from '../services/rankingService'
 
 import plantarImg from '../assets/plantar.png'
 import regarImg from '../assets/regar.png'
@@ -45,7 +46,7 @@ const CANTEIRO_FLOWERS = {
   margarida: 'canteiromargarida',
   orquidea: 'canteiroorquidea',
   rosa: 'canteirorosa',
-  alstromelia: 'canteiro',
+  alstromelia: 'canteiroalstro',
 }
 
 const INITIAL_HEARTS = 300
@@ -500,11 +501,26 @@ export default function Garden() {
     setGardenOpen(false)
   }
 
-  function addHearts(points) {
-    setHearts((previous) =>
-      Math.min(activeLimit, previous + points)
-    )
+  
+async function addHearts(points) {
+  const nextScore = Math.min(activeLimit, hearts + points)
+
+  setHearts(nextScore)
+
+  try {
+    if (user?.id) {
+      // Jogador autenticado: envia diretamente ao Supabase.
+      await submitScore(nextScore)
+    } else {
+      // Visitante: mantém a pontuação pendente.
+      savePendingScore(nextScore)
+    }
+  } catch (error) {
+    console.error('Erro ao enviar pontuação ao ranking:', error)
+    setMessage('Pontuação salva no jardim, mas houve um erro ao atualizar o ranking.')
   }
+}
+
 
   // Alternar entre os jardins
   function selectGarden(garden) {
@@ -669,7 +685,6 @@ export default function Garden() {
         )
       )
 
-      const nextScore = Math.min(activeLimit, hearts + flower.hearts)
       addHearts(flower.hearts)
 
       setCoins(previous => previous + flower.coins)
@@ -678,19 +693,15 @@ export default function Garden() {
         `${flower.name} colhida! +${flower.hearts} ❤️ e +${flower.coins} moedas 💰`
       )
 
-      if (!user?.id) {
-        // A pontuação fica somente no estado em memória do AuthContext.
-        savePendingScore(nextScore)
+      if (!user?.id && !guestHarvestPromptShown) {
+  setGuestHarvestPromptShown(true)
 
-        if (!guestHarvestPromptShown) {
-          setGuestHarvestPromptShown(true)
-          setModal({
-            type: 'guest-auth',
-            title: 'Sua primeira colheita! 🌸',
-            message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
-          })
-        }
-      }
+  setModal({
+    type: 'guest-auth',
+    title: 'Sua primeira colheita! 🌸',
+    message: 'Entre ou crie uma conta para registrar sua pontuação no ranking compartilhado. Seu resultado ficará guardado enquanto você faz isso. Você também pode continuar jogando como visitante.',
+  })
+}
 
       return
     }
