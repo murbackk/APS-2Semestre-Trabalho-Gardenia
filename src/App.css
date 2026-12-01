@@ -1305,6 +1305,43 @@ a,
   background: #ead8bc;
 }
 
+/* Controle de volume da música */
+.settings-menu .music-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 10px;
+
+  color: #855d43;
+  font-size: 13px;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.settings-menu .music-volume input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #82966b;
+  cursor: pointer;
+}
+
+.settings-menu .music-volume.disabled {
+  opacity: 0.5;
+}
+
+.settings-menu .music-volume.disabled input[type='range'] {
+  cursor: not-allowed;
+}
+
+.settings-menu .music-volume-value {
+  min-width: 34px;
+  text-align: right;
+}
+
+.garden-screen.night-mode .settings-menu .music-volume {
+  color: #e0e7f3;
+}
+
 @keyframes settingsAppear {
   from {
     opacity: 0;
@@ -1437,6 +1474,7 @@ a,
 }
 
 .garden-screen .plot {
+  position: relative;
   width: min(100%, 200px);
   aspect-ratio: 1 / 1;
   height: auto;
@@ -1482,6 +1520,226 @@ a,
 .garden-screen .plot small,
 .garden-screen .plot .plant-icon {
   display: none;
+}
+
+/* =========================================
+   DREAM GARDEN - DISPOSIÇÃO DOS CANTEIROS
+   2 canteiros de cada lado da fonte (coluna central livre)
+========================================= */
+
+.garden-screen.dream-garden-screen .plot-wrapper:nth-child(1) {
+  grid-column: 1;
+}
+
+.garden-screen.dream-garden-screen .plot-wrapper:nth-child(2) {
+  grid-column: 2;
+}
+
+.garden-screen.dream-garden-screen .plot-wrapper:nth-child(3) {
+  grid-column: 4;
+}
+
+.garden-screen.dream-garden-screen .plot-wrapper:nth-child(4) {
+  grid-column: 5;
+}
+
+/* Vasos maiores e mais acima no eixo Y */
+.garden-screen.dream-garden-screen .plots-container {
+  transform: translateY(50px);
+}
+
+.garden-screen.dream-garden-screen .plot {
+  width: min(117%, 300px);
+}
+
+@media (max-width: 750px) {
+  .garden-screen.dream-garden-screen .plots-container {
+    transform: translateY(-40px);
+  }
+}
+
+/* =========================================
+   DREAM GARDEN - PERFUME DAS FLORES NOVIDADE
+   Hortênsia (azul bebê) e Lavanda (lilás)
+========================================= */
+
+.flower-aura {
+  --aura: #a9d6ff;
+  --aura-soft: rgba(169, 214, 255, 0.55);
+
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  container-type: size;
+}
+
+.flower-aura--hortensia {
+  --aura: #a9d6ff;
+  --aura-soft: rgba(169, 214, 255, 0.6);
+}
+
+.flower-aura--lavanda {
+  --aura: #c9a8ee;
+  --aura-soft: rgba(201, 168, 238, 0.6);
+}
+
+/* Brilho suave que pulsa atrás das flores */
+.flower-aura .aura-glow {
+  position: absolute;
+  left: 10%;
+  top: 2%;
+  width: 80%;
+  height: 55%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--aura-soft) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  filter: blur(6px);
+  opacity: 0.5;
+  animation: aura-glow-pulse 3.8s ease-in-out infinite;
+}
+
+/* Fios de perfume subindo no ar */
+.flower-aura .aura-wisp {
+  position: absolute;
+  left: var(--x);
+  top: 34%;
+  width: 16%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--aura-soft) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  filter: blur(4px);
+  opacity: 0;
+  animation: aura-wisp-rise var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* Brilhos que sobem e se apagam */
+.flower-aura .aura-sparkle {
+  position: absolute;
+  left: var(--x);
+  top: 38%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    #ffffff 25%,
+    var(--aura) 55%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  box-shadow: 0 0 8px 2px var(--aura-soft);
+  opacity: 0;
+  animation: aura-sparkle-rise var(--dur) ease-in-out var(--delay) infinite;
+}
+
+@keyframes aura-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes aura-wisp-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+
+  25% {
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: translate(6cqw, -22cqh) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-4cqw, -50cqh) scale(1.5);
+  }
+}
+
+@keyframes aura-sparkle-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(2cqw, -8cqh) scale(1);
+  }
+
+  55% {
+    opacity: 0.85;
+    transform: translate(-3cqw, -24cqh) scale(0.8);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(3cqw, -46cqh) scale(0.3);
+  }
+}
+
+/* No modo noturno o brilho fica mais visível */
+.garden-screen.night-mode .flower-aura .aura-glow {
+  opacity: 0.75;
+}
+
+.garden-screen.night-mode .flower-aura .aura-sparkle {
+  box-shadow: 0 0 12px 3px var(--aura-soft);
+}
+
+/* Quando o jogo está pausado, o perfume também fica parado */
+.garden-screen.is-paused .flower-aura *,
+.garden-screen.is-paused .flower-aura {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flower-aura .aura-wisp,
+  .flower-aura .aura-sparkle {
+    animation: none;
+    opacity: 0;
+  }
+
+  .flower-aura .aura-glow {
+    animation: none;
+    opacity: 0.55;
+  }
+}
+
+/* Selo "Dream Garden" na loja */
+.flower-shop-item {
+  position: relative;
+}
+
+.flower-shop-item .flower-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #cfe6ff, #dcc9f5);
+  color: #5d4a8a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 1px 3px #0002;
 }
 
 /* Barra de tempo */

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -19,25 +19,49 @@ import lirioImg from '../assets/lirio.png'
 import margaridaImg from '../assets/margarida.png'
 import orquideaImg from '../assets/orquidea.png'
 import rosaImg from '../assets/rosa.png'
+import hortensiaImg from '../assets/hortensia.png'
+import lavandaImg from '../assets/lavanda.png'
+import musicaAmbiente from '../assets/musica.mp3'
 
 import canteiroVazioImg from '../assets/canteiro/vazio.png'
 import canteiroSementeImg from '../assets/canteiro/semente.png'
 import canteiroCrescendoImg from '../assets/canteiro/crescendo.png'
 import canteiroRegadoImg from '../assets/canteiro/regado.png'
 
+// Canteiros (vasos) exclusivos do Dream Garden
+import dreamVazioImg from '../assets/dream-garden/vazio.png'
+import dreamSementeImg from '../assets/dream-garden/semente.png'
+import dreamCrescendoImg from '../assets/dream-garden/crescendo.png'
+import dreamRegadoImg from '../assets/dream-garden/regado.png'
+
 // Os sprites finais das flores são detectados automaticamente quando
-// os respectivos PNGs forem adicionados à pasta assets/canteiro.
-const canteiroFlowerAssets = import.meta.glob(
-  '../assets/canteiro/*.png',
-  { eager: true, query: '?url', import: 'default' }
+// os respectivos PNGs forem adicionados às pastas assets/canteiro
+// (jardim inicial) e assets/dream-garden (Dream Garden).
+function mapSpritesByName(assets) {
+  return Object.fromEntries(
+    Object.entries(assets).map(([filePath, imageUrl]) => [
+      filePath.split('/').pop().replace(/\.png$/i, '').toLowerCase(),
+      imageUrl,
+    ])
+  )
+}
+
+const canteiroFlowerByName = mapSpritesByName(
+  import.meta.glob('../assets/canteiro/*.png', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  })
 )
 
-const canteiroFlowerByName = Object.fromEntries(
-  Object.entries(canteiroFlowerAssets).map(([filePath, imageUrl]) => [
-    filePath.split('/').pop().replace(/\.png$/i, '').toLowerCase(),
-    imageUrl,
-  ])
+const dreamFlowerByName = mapSpritesByName(
+  import.meta.glob('../assets/dream-garden/*.png', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  })
 )
+
 const CANTEIRO_FLOWERS = {
   girassol: 'canteirogirassol',
   gerbera: 'canteirogerbera',
@@ -46,6 +70,83 @@ const CANTEIRO_FLOWERS = {
   orquidea: 'canteiroorquidea',
   rosa: 'canteirorosa',
   alstromelia: 'canteiroalstro',
+  hortensia: 'canteirohortensia',
+  lavanda: 'canteirolavanda',
+}
+
+// Conjuntos de sprites de cada jardim
+const GARDEN_SPRITES = {
+  empty: canteiroVazioImg,
+  seed: canteiroSementeImg,
+  sprout: canteiroCrescendoImg,
+  watered: canteiroRegadoImg,
+  flowers: canteiroFlowerByName,
+}
+
+const DREAM_SPRITES = {
+  empty: dreamVazioImg,
+  seed: dreamSementeImg,
+  sprout: dreamCrescendoImg,
+  watered: dreamRegadoImg,
+  flowers: dreamFlowerByName,
+}
+
+// Flores que soltam perfume (brilho suave) quando florescem no Dream Garden
+const FLOWER_AURAS = ['hortensia', 'lavanda']
+
+// Pequenas partículas que sobem pelo ar ao redor da flor
+const AURA_SPARKLES = [
+  { x: 30, delay: 0, dur: 3.8, size: 7 },
+  { x: 46, delay: 1.1, dur: 4.4, size: 5 },
+  { x: 62, delay: 0.5, dur: 3.6, size: 8 },
+  { x: 72, delay: 2.2, dur: 4.8, size: 5 },
+  { x: 38, delay: 2.9, dur: 4.1, size: 6 },
+  { x: 54, delay: 1.8, dur: 5.0, size: 4 },
+  { x: 24, delay: 3.4, dur: 4.6, size: 5 },
+  { x: 68, delay: 0.9, dur: 4.2, size: 6 },
+]
+
+// Fios de perfume que sobem e ondulam suavemente
+const AURA_WISPS = [
+  { x: 36, delay: 0, dur: 6.5 },
+  { x: 56, delay: 2.2, dur: 7.2 },
+  { x: 46, delay: 4.3, dur: 6.8 },
+]
+
+function FlowerAura({ type }) {
+  return (
+    <span
+      className={`flower-aura flower-aura--${type}`}
+      aria-hidden="true"
+    >
+      <span className="aura-glow" />
+
+      {AURA_WISPS.map((wisp, index) => (
+        <span
+          className="aura-wisp"
+          key={`wisp-${index}`}
+          style={{
+            '--x': `${wisp.x}%`,
+            '--delay': `${wisp.delay}s`,
+            '--dur': `${wisp.dur}s`,
+          }}
+        />
+      ))}
+
+      {AURA_SPARKLES.map((sparkle, index) => (
+        <span
+          className="aura-sparkle"
+          key={`sparkle-${index}`}
+          style={{
+            '--x': `${sparkle.x}%`,
+            '--delay': `${sparkle.delay}s`,
+            '--dur': `${sparkle.dur}s`,
+            '--size': `${sparkle.size}px`,
+          }}
+        />
+      ))}
+    </span>
+  )
 }
 
 const INITIAL_HEARTS = 300
@@ -62,6 +163,8 @@ const INITIAL_INVENTORY = {
   lirio: 0,
   gerbera: 0,
   alstromelia: 0,
+  hortensia: 0,
+  lavanda: 0,
 }
 
 const SEEDS = {
@@ -120,6 +223,25 @@ const SEEDS = {
     hearts: 100,
     coins: 400,
   },
+
+  // Novidades exclusivas do Dream Garden
+  hortensia: {
+    name: 'Hortênsia azul',
+    image: hortensiaImg,
+    price: 250,
+    hearts: 50,
+    coins: 280,
+    dreamOnly: true,
+  },
+
+  lavanda: {
+    name: 'Lavanda',
+    image: lavandaImg,
+    price: 270,
+    hearts: 60,
+    coins: 300,
+    dreamOnly: true,
+  },
 }
 
 const INITIAL_PLOTS = Array.from({ length: 5 }, (_, index) => ({
@@ -127,6 +249,24 @@ const INITIAL_PLOTS = Array.from({ length: 5 }, (_, index) => ({
   plant: null,
 }))
 
+// Dream Garden: 4 canteiros, 2 de cada lado da fonte.
+// (Para mudar a quantidade, altere este número.)
+const DREAM_PLOT_COUNT = 4
+
+const INITIAL_DREAM_PLOTS = Array.from(
+  { length: DREAM_PLOT_COUNT },
+  (_, index) => ({
+    id: index + 1,
+    plant: null,
+  })
+)
+
+function prepareDreamPlots(savedPlots) {
+  return preparePlots(savedPlots || INITIAL_DREAM_PLOTS).slice(
+    0,
+    DREAM_PLOT_COUNT
+  )
+}
 
 function preparePlots(savedPlots) {
   return (savedPlots || INITIAL_PLOTS).map((plot) => {
@@ -158,7 +298,7 @@ export default function Garden() {
   const [inventory, setInventory] = useState(INITIAL_INVENTORY)
 
   const [plots, setPlots] = useState(INITIAL_PLOTS)
-  const [dreamPlots, setDreamPlots] = useState(INITIAL_PLOTS)
+  const [dreamPlots, setDreamPlots] = useState(INITIAL_DREAM_PLOTS)
 
   const [dreamGardenUnlocked, setDreamGardenUnlocked] =
     useState(false)
@@ -192,6 +332,52 @@ export default function Garden() {
 
   // Atualização visual independente para as barras de tempo
   const [timerNow, setTimerNow] = useState(Date.now())
+
+  // Música ambiente
+  const musicRef = useRef(null)
+  const [musicOn, setMusicOn] = useState(
+    () => localStorage.getItem('gardenia-music') !== 'false'
+  )
+  const [musicVolume, setMusicVolume] = useState(() => {
+    const saved = parseFloat(localStorage.getItem('gardenia-music-volume'))
+    return Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : 0.3
+  })
+
+  // Cria o áudio uma única vez e para ao sair do jardim
+  useEffect(() => {
+    const audio = new Audio(musicaAmbiente)
+    audio.loop = true
+    musicRef.current = audio
+
+    return () => {
+      audio.pause()
+      musicRef.current = null
+    }
+  }, [])
+
+  // Aplica o volume escolhido
+  useEffect(() => {
+    if (musicRef.current) musicRef.current.volume = musicVolume
+    localStorage.setItem('gardenia-music-volume', String(musicVolume))
+  }, [musicVolume])
+
+  // Liga ou desliga a música (o navegador só libera o som após um clique)
+  useEffect(() => {
+    const audio = musicRef.current
+    if (!audio) return
+
+    if (!musicOn) {
+      audio.pause()
+      return
+    }
+
+    const start = () => audio.play().catch(() => {})
+
+    start()
+    window.addEventListener('pointerdown', start, { once: true })
+
+    return () => window.removeEventListener('pointerdown', start)
+  }, [musicOn])
 
   useEffect(() => {
     if (isPaused) return
@@ -280,9 +466,7 @@ export default function Garden() {
             ...(data.inventory || {}),
           })
           setPlots(preparePlots(data.plots))
-          setDreamPlots(
-            preparePlots(data.dream_plots || INITIAL_PLOTS)
-          )
+          setDreamPlots(prepareDreamPlots(data.dream_plots))
 
           setDreamGardenUnlocked(
             data.dream_garden_unlocked ?? false
@@ -294,7 +478,7 @@ export default function Garden() {
             deadPlants: 0,
             inventory: INITIAL_INVENTORY,
             plots: INITIAL_PLOTS,
-            dreamPlots: INITIAL_PLOTS,
+            dreamPlots: INITIAL_DREAM_PLOTS,
             dreamGardenUnlocked: false,
           }
 
@@ -307,7 +491,7 @@ export default function Garden() {
           setDeadPlants(0)
           setInventory(INITIAL_INVENTORY)
           setPlots(INITIAL_PLOTS)
-          setDreamPlots(INITIAL_PLOTS)
+          setDreamPlots(INITIAL_DREAM_PLOTS)
           setDreamGardenUnlocked(false)
         }
 
@@ -542,6 +726,11 @@ export default function Garden() {
     setShopOpen(false)
     setSelectedTool('plant')
 
+    // Sementes do Dream Garden não podem ser usadas no jardim inicial
+    if (garden !== 'dream' && SEEDS[selectedSeed]?.dreamOnly) {
+      setSelectedSeed('girassol')
+    }
+
     setMessage(
       garden === 'dream'
         ? 'Bem-vindo ao Dream Garden! 🌸'
@@ -552,6 +741,11 @@ export default function Garden() {
   // Comprar sementes
   function buySeed(type) {
     const seed = SEEDS[type]
+
+    if (seed.dreamOnly && currentGarden !== 'dream') {
+      setMessage(`${seed.name} só existe no Dream Garden! 🌸`)
+      return
+    }
 
     if (coins < seed.price) {
       setMessage('Você não tem moedas suficientes! 💰')
@@ -581,6 +775,11 @@ export default function Garden() {
     if (selectedTool === 'plant') {
       if (plot.plant) {
         setMessage('Este canteiro já possui uma planta!')
+        return
+      }
+
+      if (SEEDS[selectedSeed]?.dreamOnly && currentGarden !== 'dream') {
+        setMessage(`${SEEDS[selectedSeed].name} só pode ser plantada no Dream Garden! 🌸`)
         return
       }
 
@@ -733,18 +932,21 @@ export default function Garden() {
 
   // Retorna o sprite PNG da fase atual do canteiro.
   function getPlotSprite(plant) {
-    if (!plant) return canteiroVazioImg
+    // O Dream Garden usa seus próprios canteiros (assets/dream-garden)
+    const sprites = currentGarden === 'dream' ? DREAM_SPRITES : GARDEN_SPRITES
+
+    if (!plant) return sprites.empty
 
     // Quando a flor crescer, mostra o canteiro correspondente
     if (plant.stage === 'grown') {
       const canteiroName = CANTEIRO_FLOWERS[plant.type]
 
-      return canteiroFlowerByName[canteiroName] || canteiroRegadoImg
+      return sprites.flowers[canteiroName] || sprites.watered
     }
 
     // Planta regada
     if (plant.wateredAt || plant.stage === 'watered') {
-      return canteiroRegadoImg
+      return sprites.watered
     }
 
     // Planta crescendo
@@ -754,11 +956,20 @@ export default function Garden() {
       plant.stage === 'sprout' ||
       timerNow - plantedAt >= GROWTH_STAGE_TIME
     ) {
-      return canteiroCrescendoImg
+      return sprites.sprout
     }
 
     // Semente plantada
-    return canteiroSementeImg
+    return sprites.seed
+  }
+
+  // Flores novidade do Dream Garden soltam perfume quando florescem
+  function hasFlowerAura(plant) {
+    return (
+      currentGarden === 'dream' &&
+      plant?.stage === 'grown' &&
+      FLOWER_AURAS.includes(plant.type)
+    )
   }
 
   function getPlotSpriteAlt(plant) {
@@ -796,7 +1007,7 @@ export default function Garden() {
       deadPlants: 0,
       inventory: INITIAL_INVENTORY,
       plots: INITIAL_PLOTS,
-      dreamPlots: INITIAL_PLOTS,
+      dreamPlots: INITIAL_DREAM_PLOTS,
       dreamGardenUnlocked: false,
     }
 
@@ -808,7 +1019,7 @@ export default function Garden() {
       setDeadPlants(0)
       setInventory(INITIAL_INVENTORY)
       setPlots(INITIAL_PLOTS)
-      setDreamPlots(INITIAL_PLOTS)
+      setDreamPlots(INITIAL_DREAM_PLOTS)
       setDreamGardenUnlocked(false)
 
       setCurrentGarden('garden')
@@ -879,7 +1090,7 @@ export default function Garden() {
   return (
     <main
       className={`garden-screen ${currentGarden === 'dream' ? 'dream-garden-screen' : ''
-        } ${nightMode ? 'night-mode' : ''}`}
+        } ${nightMode ? 'night-mode' : ''} ${isPaused ? 'is-paused' : ''}`}
     >
       <header className="garden-header">
         <div className="top-hud-bar">
@@ -953,6 +1164,37 @@ export default function Garden() {
 
             {settingsOpen && (
               <div className="settings-menu">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !musicOn
+                    localStorage.setItem('gardenia-music', String(next))
+                    setMusicOn(next)
+                  }}
+                >
+                  <span aria-hidden="true">{musicOn ? '🔊' : '🔇'}</span>
+                  {musicOn ? 'Desativar música' : 'Ativar música'}
+                </button>
+
+                <label className={`music-volume ${musicOn ? '' : 'disabled'}`}>
+                  <span>Volume</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={Math.round(musicVolume * 100)}
+                    onChange={(event) =>
+                      setMusicVolume(Number(event.target.value) / 100)
+                    }
+                    disabled={!musicOn}
+                    aria-label="Volume da música"
+                  />
+                  <span className="music-volume-value">
+                    {Math.round(musicVolume * 100)}%
+                  </span>
+                </label>
+
                 {user?.id && (
                   <Link to="/perfil" onClick={() => setSettingsOpen(false)}>
                     <i className="hud-icon hud-icon--user" aria-hidden="true" />
@@ -1072,6 +1314,10 @@ export default function Garden() {
                     alt={getPlotSpriteAlt(plot.plant)}
                     draggable="false"
                   />
+
+                  {hasFlowerAura(plot.plant) && (
+                    <FlowerAura type={plot.plant.type} />
+                  )}
                 </button>
 
                 {timer && (
@@ -1163,12 +1409,21 @@ export default function Garden() {
               </p>
 
               <div className="flower-shop-grid">
-                {Object.entries(SEEDS).map(([type, flower]) => (
+                {Object.entries(SEEDS)
+                  .filter(
+                    ([, flower]) =>
+                      !flower.dreamOnly || currentGarden === 'dream'
+                  )
+                  .map(([type, flower]) => (
                   <div
                     className={`flower-shop-item ${selectedSeed === type ? 'selected' : ''
                       }`}
                     key={type}
                   >
+                    {flower.dreamOnly && (
+                      <span className="flower-badge">✨ Dream Garden</span>
+                    )}
+
                     <img src={flower.image} alt={flower.name} />
 
                     <strong>{flower.name}</strong>
