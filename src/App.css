@@ -942,8 +942,12 @@ a,
   border-radius: 15px;
 }
 
-.garden-option span {
-  font-size: 35px;
+.garden-option img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 4px;
 }
 
 .garden-option.unlocked {
@@ -2674,7 +2678,11 @@ a,
 .garden-screen.dream-garden-screen.night-mode {
   background-image:
     linear-gradient(rgba(9, 16, 30, 0.48), rgba(9, 16, 30, 0.48)),
-    url('./assets/fundo-dream-garden.png');
+    url('./assets/fundo-noturno-dream-garden.png');
+    background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
 }
 
 .garden-screen.night-mode::after {
@@ -2860,4 +2868,15 @@ a,
   background: #283349;
   color: #aab5ca;
   opacity: 0.75;
+}
+/* Ícones do menu Como Jogar */
+.instruction-icon .hud-icon {
+  --hud-icon: 27px;
+  color: #536b45;
+}
+
+.instruction-icon img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
 }

@@ -8,10 +8,16 @@ import {
 } from 'react'
 
 import { supabase } from '../lib/supabase'
+
 import {
   submitScore,
   updateRankingProfile
 } from '../services/rankingService'
+
+import {
+  transferGuestGameProgress,
+  clearGuestGameProgress
+} from '../services/gameProgressService'
 
 const AuthContext = createContext(null)
 
@@ -58,47 +64,48 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  // Envia a pontuação pendente após a autenticação.
-  useEffect(() => {
-    if (
-      !user ||
-      pendingScore === null ||
-      sendingScore.current
-    ) {
-      return
+  // Finaliza a transferência do visitante para a conta.
+  async function finishGuestTransfer(userId) {
+    if (sendingScore.current) {
+      throw new Error(
+        'Aguarde a sincronização da sua pontuação.'
+      )
     }
 
-    let active = true
+    sendingScore.current = true
+    setScoreError('')
 
-    async function savePendingScore() {
-      sendingScore.current = true
-      setScoreError('')
+    try {
+      const result = await transferGuestGameProgress(userId)
 
-      try {
-        await submitScore(pendingScore)
+      const highestScore = Math.max(
+        Number(result.hearts) || 0,
+        Number(pendingScore) || 0
+      )
 
-        if (active) {
-          setPendingScore(null)
-        }
-      } catch (error) {
-        console.error(error)
-
-        if (active) {
-          setScoreError(
-            'Não foi possível salvar sua pontuação. Tente novamente.'
-          )
-        }
-      } finally {
-        sendingScore.current = false
+      if (highestScore > 0) {
+        await submitScore(highestScore)
       }
-    }
 
-    savePendingScore()
+      // Só remove os dados locais depois de salvar tudo.
+      clearGuestGameProgress()
+      setPendingScore(null)
 
-    return () => {
-      active = false
+      return result
+    } catch (error) {
+      console.error('Erro na transferência:', error)
+
+      setScoreError(
+        'Não foi possível sincronizar seu progresso. Seus dados de visitante continuam salvos neste navegador. Tente entrar novamente.'
+      )
+
+      throw new Error(
+        'Não foi possível transferir seu progresso. Seus dados continuam guardados. Tente novamente.'
+      )
+    } finally {
+      sendingScore.current = false
     }
-  }, [user, pendingScore])
+  }
 
   async function login(email, password) {
     const { data, error } =
@@ -108,6 +115,8 @@ export function AuthProvider({ children }) {
       })
 
     if (error) throw error
+
+    await finishGuestTransfer(data.user.id)
 
     return data
   }
@@ -125,47 +134,48 @@ export function AuthProvider({ children }) {
 
     if (error) throw error
 
+    // Se o Supabase já fornecer uma sessão,
+    // a transferência acontece imediatamente.
+    if (data.session && data.user) {
+      await finishGuestTransfer(data.user.id)
+    }
+
+    // Se exigir confirmação de e-mail,
+    // o progresso permanece salvo no navegador.
     return data
   }
 
-  // Atualiza o nome no perfil e nos metadados da conta.
-  
-async function updateProfile(displayName) {
-  if (!user) {
-    throw new Error('Usuário não autenticado.')
-  }
-
-  const name = displayName.trim()
-
-  if (!name) {
-    throw new Error('O nome não pode ficar vazio.')
-  }
-
-  // Atualiza a tabela profiles.
-  await updateRankingProfile(user.id, name)
-
-  // Atualiza também os metadados do usuário.
-  const { data, error } = await supabase.auth.updateUser({
-    data: {
-      display_name: name
+  async function updateProfile(displayName) {
+    if (!user) {
+      throw new Error('Usuário não autenticado.')
     }
-  })
 
-  if (error) {
-    throw error
+    const name = displayName.trim()
+
+    if (!name) {
+      throw new Error('O nome não pode ficar vazio.')
+    }
+
+    await updateRankingProfile(user.id, name)
+
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        display_name: name
+      }
+    })
+
+    if (error) throw error
+
+    if (data.user) {
+      setSession(current =>
+        current
+          ? { ...current, user: data.user }
+          : current
+      )
+    }
+
+    return data
   }
-
-  if (data.user) {
-    setSession(current =>
-      current
-        ? { ...current, user: data.user }
-        : current
-    )
-  }
-
-  return data
-}
-
 
   async function logout() {
     const { error } = await supabase.auth.signOut()
