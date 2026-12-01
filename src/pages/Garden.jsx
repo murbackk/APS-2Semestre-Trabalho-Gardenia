@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -118,8 +117,8 @@ const SEEDS = {
     name: 'Orquídea',
     image: orquideaImg,
     price: 300,
-    hearts: 60,
-    coins: 300,
+    hearts: 100,
+    coins: 400,
   },
 }
 
@@ -671,7 +670,6 @@ export default function Garden() {
     }
 
     // COLHER
-    // COLHER
     if (selectedTool === 'harvest') {
       if (!plot.plant) {
         setMessage('Não há planta para colher!')
@@ -886,17 +884,21 @@ export default function Garden() {
       <header className="garden-header">
         <div className="top-hud-bar">
 
+          {/* Contadores: os ícones são desenhados pelo CSS (.hud-icon) */}
           <div className="resources">
-            <span className="resource-pill">
-              ❤️ {hearts}/{activeLimit}
+            <span className="resource-pill" title="Corações">
+              <i className="hud-icon hud-icon--heart" aria-hidden="true" />
+              {hearts}/{activeLimit}
             </span>
 
-            <span className="resource-pill">
-              💰 {coins}
+            <span className="resource-pill" title="Moedas">
+              <i className="hud-icon hud-icon--coin" aria-hidden="true" />
+              {coins}
             </span>
 
-            <span className="resource-pill dead-plants-counter">
-              🥀 {deadPlants}
+            <span className="resource-pill dead-plants-counter" title="Plantas mortas">
+              <i className="hud-icon hud-icon--leaf" aria-hidden="true" />
+              {deadPlants}
             </span>
           </div>
 
@@ -907,7 +909,7 @@ export default function Garden() {
             aria-label="Pausar jogo"
             title="Pausar"
           >
-            <span className="pause-icon">II</span>
+            <span className="pause-icon" aria-hidden="true" />
           </button>
 
           <button
@@ -933,9 +935,9 @@ export default function Garden() {
             aria-pressed={nightMode}
             title={nightMode ? 'Modo noturno' : 'Modo diurno'}
           >
-            <span className="toggle-sun">☀</span>
+            <span className="toggle-sun" aria-hidden="true" />
             <span className="toggle-track"><span className="toggle-thumb" /></span>
-            <span className="toggle-moon">☾</span>
+            <span className="toggle-moon" aria-hidden="true" />
           </button>
 
           <div className="settings-wrapper">
@@ -946,20 +948,21 @@ export default function Garden() {
                 setGardenOpen(false)
               }}
               aria-label="Configurações"
-            >
-              ⚙
-            </button>
+              title="Configurações"
+            />
 
             {settingsOpen && (
               <div className="settings-menu">
                 {user?.id && (
                   <Link to="/perfil" onClick={() => setSettingsOpen(false)}>
-                    👤 Meu perfil
+                    <i className="hud-icon hud-icon--user" aria-hidden="true" />
+                    Meu perfil
                   </Link>
                 )}
 
                 <Link to="/ranking" onClick={() => setSettingsOpen(false)}>
-                  🏆 Ranking
+                  <i className="hud-icon hud-icon--trophy" aria-hidden="true" />
+                  Ranking
                 </Link>
 
                 {user?.id ? (
@@ -971,15 +974,18 @@ export default function Garden() {
                       }}
                       disabled={resetting}
                     >
-                      🔄 Reiniciar progresso
+                      <i className="hud-icon hud-icon--restart" aria-hidden="true" />
+                      Reiniciar progresso
                     </button>
                     <Link to="/" onClick={() => setSettingsOpen(false)}>
-                      🚪 Sair do jogo
+                      <i className="hud-icon hud-icon--logout" aria-hidden="true" />
+                      Sair do jogo
                     </Link>
                   </>
                 ) : (
                   <Link to="/login" onClick={() => setSettingsOpen(false)}>
-                    🔑 Entrar / criar conta
+                    <i className="hud-icon hud-icon--login" aria-hidden="true" />
+                    Entrar / criar conta
                   </Link>
                 )}
               </div>
@@ -995,7 +1001,8 @@ export default function Garden() {
               }}
               aria-expanded={gardenOpen}
             >
-              🌳 Meus jardins
+              <i className="hud-icon hud-icon--sprout" aria-hidden="true" />
+              Meus jardins
             </button>
 
             {gardenOpen && (
