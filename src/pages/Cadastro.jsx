@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuth } from '../context/AuthContext'
 
-import fundoLogin from '../assets/fundo-login.png'
+import fundoLogin from '../assets/fundo-login.webp'
 import placaLogin from '../assets/placa-login.png'
 
 const cadastroSchema = z.object({

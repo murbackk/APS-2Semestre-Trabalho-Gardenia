@@ -166,7 +166,7 @@
   padding: 35px 18px;
   background:
     linear-gradient(rgba(33, 72, 36, .18), rgba(33, 72, 36, .28)),
-    url('../assets/fundo-cottage.png') center / cover fixed;
+    url('../assets/fundo-cottage.webp') center / cover fixed;
 }
 
 .ranking-card {
@@ -336,7 +336,7 @@
 .ranking-page.night-mode {
   background:
     linear-gradient(rgba(9, 16, 30, .68), rgba(9, 16, 30, .76)),
-    url('../assets/fundo-cottage.png') center / cover fixed;
+    url('../assets/fundo-cottage.webp') center / cover fixed;
   color: #e5e9f4;
 }
 
@@ -392,7 +392,7 @@
 .ranking-page.night-mode {
   background:
     linear-gradient(rgba(9, 16, 30, .66), rgba(9, 16, 30, .72)),
-    url('../assets/fundo-cottage.png') center / cover fixed;
+    url('../assets/fundo-cottage.webp') center / cover fixed;
   color: #e5e9f4;
 }
 

@@ -267,7 +267,7 @@
   min-height: 100vh;
   background:
     linear-gradient(rgba(34, 73, 37, .15), rgba(34, 73, 37, .25)),
-    url('../assets/fundo-cottage.png') center / cover fixed;
+    url('../assets/fundo-cottage.webp') center / cover fixed;
   padding: 35px 18px;
 }
 
@@ -375,7 +375,7 @@
 .profile-page.night-mode {
   background-image:
     linear-gradient(rgba(9, 16, 30, .66), rgba(9, 16, 30, .72)),
-    url('../assets/fundo-cottage.png');
+    url('../assets/fundo-cottage.webp');
   color: #e5e9f4;
 }
 

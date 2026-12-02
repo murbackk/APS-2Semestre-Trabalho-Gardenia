@@ -44,7 +44,7 @@ a,
   position: relative;
   overflow: hidden;
 
-  background-image: url('./assets/fundo-inicial.png');
+  background-image: url('./assets/fundo-inicial.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -711,7 +711,7 @@ a,
 
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
-    url('./assets/fundo-garden1.png');
+    url('./assets/fundo-garden1.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -727,7 +727,7 @@ a,
 .garden-screen.dream-garden-screen {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
-    url('./assets/fundo-dream-garden.png');
+    url('./assets/fundo-dream-garden.webp');
 }
 
 .garden-screen button:focus-visible {
@@ -2708,14 +2708,14 @@ a,
 .garden-screen.night-mode:not(.dream-garden-screen) {
   background-image:
     linear-gradient(rgba(9, 16, 30, 0.46), rgba(9, 16, 30, 0.46)),
-    url('./assets/fundo-noturno.png');
+    url('./assets/fundo-noturno.webp');
 }
 
 /* O Dream Garden mantém seu próprio cenário até existir uma arte noturna. */
 .garden-screen.dream-garden-screen.night-mode {
   background-image:
     linear-gradient(rgba(9, 16, 30, 0.48), rgba(9, 16, 30, 0.48)),
-    url('./assets/fundo-noturno-dream-garden.png');
+    url('./assets/fundo-noturno-dream-garden.webp');
     background-size: cover;
       background-position: center;
       background-repeat: no-repeat;

@@ -20,6 +20,14 @@ python otimizar_imagens.py
 
 PNG animados e imagens que não ficam menores são mantidos sem alteração. Pastas ocultas e dependências, como `node_modules`, são ignoradas.
 
+## Converter fundos para WebP e reduzir PNGs
+
+`otimizar_imagens_webp.py` converte imagens `fundo-*.png` em WebP com qualidade 75 e reduz as demais imagens PNG para uma paleta de até 256 cores. Esta etapa é com perdas e pode alterar cores, transparência e detalhes. O script salva cópias em `.image-backups/webp-conversion/`; as referências aos fundos usados pelo app já apontam para WebP.
+
+```bash
+python otimizar_imagens_webp.py
+```
+
 ## React Compiler
 
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
