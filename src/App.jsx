@@ -20,7 +20,11 @@ import './App.css'
 function Home() {
   return (
     <main className="home-screen">
-      <img src={placaInicial} alt="Placa inicial" />
+      <img
+       src={placaInicial}
+       alt="Placa inicial"
+       className="welcome-art"
+      />
 
       <Link to="/jogo" className="play-button">
         <span className="play-icon"></span>
