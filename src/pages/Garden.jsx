@@ -1480,12 +1480,16 @@ export default function Garden() {
               >
                 ×
               </button>
-              <h2>🌸 Loja de flores</h2>
+              <h2 className="shop-title">
+              <img src={iconInicialImg} alt="" />
+              Loja de flores
+              </h2>
 
               <p className="shop-balance">
-                💰 Suas moedas: {coins}
+              <i className="hud-icon hud-icon--coin" aria-hidden="true" />
+              Suas moedas: {coins}
               </p>
-
+ 
               <div className="flower-shop-grid">
                 {Object.entries(SEEDS)
                   .filter(
@@ -1511,12 +1515,20 @@ export default function Garden() {
                     </small>
 
                     <div className="flower-rewards">
-                      <span>❤️ +{flower.hearts}</span>
-                      <span>💰 +{flower.coins}</span>
+                    <span>
+                     <i className="hud-icon hud-icon--heart" aria-hidden="true" />
+                     +{flower.hearts}
+                    </span>
+
+                    <span>
+                     <i className="hud-icon hud-icon--coin" aria-hidden="true" />
+                     +{flower.coins}
+                    </span>
                     </div>
 
                     <span className="flower-price">
-                      🌱 {flower.price} moedas
+                      <i className="hud-icon hud-icon--sprout" aria-hidden="true" />
+                       {flower.price} moedas
                     </span>
 
                     <button

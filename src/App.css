@@ -1951,6 +1951,43 @@ a,
   font-size: 14px;
   margin: 12px 0;
 }
+/* Título da loja */
+.shop-content .shop-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #855d43;
+}
+
+.shop-title img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* Ícones da loja */
+.shop-content .hud-icon {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.shop-balance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.flower-rewards span,
+.flower-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
 
 .shop-content button {
   border: none;
