@@ -50,7 +50,11 @@ function Login() {
       await login(email, password)
       navigate('/jogo')
     } catch (error) {
-      setMessage('E-mail ou senha incorretos.')
+      setMessage(
+        error.message?.includes('transferir')
+          ? error.message
+          : 'E-mail ou senha incorretos.'
+      )
     } finally {
       setLoading(false)
     }

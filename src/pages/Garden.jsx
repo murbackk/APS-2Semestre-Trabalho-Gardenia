@@ -4,9 +4,13 @@ import { useAuth } from '../context/AuthContext'
 import {
   loadGameProgress,
   saveGameProgress,
+  loadGuestGameProgress,
+  saveGuestGameProgress,
 } from '../services/gameProgressService'
 import { submitScore } from '../services/rankingService'
 
+import iconInicialImg from '../assets/icon-inicial.png'
+import iconDreamGardenImg from '../assets/icon-dream-garden.png'
 import plantarImg from '../assets/plantar.png'
 import regarImg from '../assets/regar.png'
 import removerImg from '../assets/remover.png'
@@ -444,8 +448,42 @@ export default function Garden() {
 
     async function loadProgress() {
       if (!user?.id) {
-        setProgressLoading(false)
         setLoadedUserId(null)
+
+        // Recupera o progresso do visitante.
+        const guestData = loadGuestGameProgress()
+
+        if (guestData) {
+          setHearts(guestData.hearts ?? INITIAL_HEARTS)
+          setCoins(guestData.coins ?? INITIAL_COINS)
+          setDeadPlants(guestData.deadPlants ?? 0)
+
+          setInventory({
+            ...INITIAL_INVENTORY,
+            ...(guestData.inventory || {}),
+          })
+
+          setPlots(preparePlots(guestData.plots))
+          setDreamPlots(
+            prepareDreamPlots(guestData.dreamPlots)
+          )
+
+          setDreamGardenUnlocked(
+            guestData.dreamGardenUnlocked ?? false
+          )
+        } else {
+          // Visitante sem progresso salvo: começa do início.
+          setHearts(INITIAL_HEARTS)
+          setCoins(INITIAL_COINS)
+          setDeadPlants(0)
+          setInventory(INITIAL_INVENTORY)
+          setPlots(INITIAL_PLOTS)
+          setDreamPlots(INITIAL_DREAM_PLOTS)
+          setDreamGardenUnlocked(false)
+        }
+
+        setCurrentGarden('garden')
+        setProgressLoading(false)
         return
       }
 
@@ -550,6 +588,32 @@ export default function Garden() {
     dreamGardenUnlocked,
     user?.id,
     loadedUserId,
+  ])
+
+  // Salvar automaticamente o progresso do visitante.
+  useEffect(() => {
+    if (authLoading || user?.id || progressLoading) return
+
+    saveGuestGameProgress({
+      hearts,
+      coins,
+      deadPlants,
+      inventory,
+      plots,
+      dreamPlots,
+      dreamGardenUnlocked,
+    })
+  }, [
+    hearts,
+    coins,
+    deadPlants,
+    inventory,
+    plots,
+    dreamPlots,
+    dreamGardenUnlocked,
+    authLoading,
+    user?.id,
+    progressLoading,
   ])
 
   // Verificar se alguma planta ultrapassou os 60 segundos
@@ -1225,10 +1289,18 @@ export default function Garden() {
                     </Link>
                   </>
                 ) : (
-                  <Link to="/login" onClick={() => setSettingsOpen(false)}>
-                    <i className="hud-icon hud-icon--login" aria-hidden="true" />
-                    Entrar / criar conta
-                  </Link>
+                    <>
+                      <Link to="/login" onClick={() => setSettingsOpen(false)}>
+                        <i className="hud-icon hud-icon--login" aria-hidden="true" />
+                        Entrar / criar conta
+                      </Link>
+
+                      <Link to="/" onClick={() => setSettingsOpen(false)}>
+                        <i className="hud-icon hud-icon--logout" aria-hidden="true" />
+                        Sair do jogo
+                      </Link>
+                    </>
+
                 )}
               </div>
             )}
@@ -1259,7 +1331,10 @@ export default function Garden() {
                     if (event.key === 'Enter') selectGarden('garden')
                   }}
                 >
-                  <span>🌻</span>
+                  <img
+                    src={iconInicialImg}
+                    alt="Ícone do Jardim inicial"
+                  />
                   <strong>Jardim inicial</strong>
                   <small>Desbloqueado</small>
                 </div>
@@ -1277,7 +1352,10 @@ export default function Garden() {
                     cursor: dreamGardenUnlocked ? 'pointer' : 'not-allowed'
                   }}
                 >
-                  <span>🌸</span>
+                  <img
+                    src={iconDreamGardenImg}
+                    alt="Ícone do Dream Garden"
+                  />
                   <strong>Dream Garden</strong>
                   <small>
                     {dreamGardenUnlocked ? 'Desbloqueado' : '🔒 1000 ❤️'}
@@ -1536,7 +1614,7 @@ export default function Garden() {
                 </article>
 
                 <article className="instruction-item">
-                  <span className="instruction-icon">❤️</span>
+                  <span className="instruction-icon"> <img src={iconDreamGardenImg} alt="Dream Garden" /></span>
                   <div>
                     <h2>7. Desbloqueie o Dream Garden</h2>
                     <p>Acumule <strong>1.000 corações</strong> para desbloquear o Dream Garden e continuar sua jornada em um novo jardim.</p>
@@ -1544,7 +1622,7 @@ export default function Garden() {
                 </article>
 
                 <article className="instruction-item">
-                  <span className="instruction-icon">🌳</span>
+                  <span className="instruction-icon"> <img src={iconInicialImg} alt="Jardim inicial" /></span>
                   <div>
                     <h2>8. Acesse Meus jardins</h2>
                     <p>Abra <strong>Meus jardins</strong> para alternar entre o Jardim inicial e o Dream Garden, quando ele estiver desbloqueado.</p>
@@ -1552,7 +1630,7 @@ export default function Garden() {
                 </article>
 
                 <article className="instruction-item">
-                  <span className="instruction-icon">👤</span>
+                  <span className="instruction-icon"> <i className="hud-icon hud-icon--user" /></span>
                   <div>
                     <h2>9. Acesse seu perfil</h2>
                     <p>Abra as configurações e selecione <strong>Meu perfil</strong> para visualizar suas informações.</p>
@@ -1560,7 +1638,7 @@ export default function Garden() {
                 </article>
 
                 <article className="instruction-item">
-                  <span className="instruction-icon">🏆</span>
+                  <span className="instruction-icon"><i className="hud-icon hud-icon--trophy" /></span>
                   <div>
                     <h2>10. Consulte o ranking</h2>
                     <p>Nas configurações, selecione <strong>Ranking</strong> para conferir sua posição.</p>
@@ -1568,7 +1646,7 @@ export default function Garden() {
                 </article>
 
                 <article className="instruction-item">
-                  <span className="instruction-icon">↻</span>
+                  <span className="instruction-icon"><i className="hud-icon hud-icon--restart" /></span>
                   <div>
                     <h2>11. Reinicie seu jogo</h2>
                     <p>Nas configurações ou no menu de pausa, escolha <strong>Reiniciar progresso</strong>. Seu jardim voltará ao início, mas seu perfil e sua pontuação no ranking serão preservados. Essa opção está disponível para jogadores com conta.</p>
@@ -1576,7 +1654,7 @@ export default function Garden() {
                 </article>
 
                 <article className="instruction-item">
-                  <span className="instruction-icon">🚪</span>
+                  <span className="instruction-icon"><i className="hud-icon hud-icon--logout" /></span>
                   <div>
                     <h2>12. Sair do jogo</h2>
                     <p>Para sair do jogo, abra as configurações e selecione <strong>Sair do jogo</strong>.</p>

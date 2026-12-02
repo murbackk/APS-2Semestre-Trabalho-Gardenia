@@ -72,11 +72,15 @@ function Cadastro() {
         )
       }
     } catch (error) {
-      setMessage(
-        error.message === 'User already registered'
-          ? 'Este e-mail já está cadastrado.'
-          : 'Não foi possível criar a conta. Verifique os dados.'
-      )
+      if (error.message?.includes('transferir')) {
+        setMessage(error.message)
+      } else {
+        setMessage(
+          error.message === 'User already registered'
+            ? 'Este e-mail já está cadastrado.'
+            : 'Não foi possível criar a conta. Verifique os dados.'
+        )
+      }
     } finally {
       setLoading(false)
     }
