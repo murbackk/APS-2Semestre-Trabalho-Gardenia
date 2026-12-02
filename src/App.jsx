@@ -13,7 +13,7 @@ import Cadastro from './pages/Cadastro'
 import Perfil from './pages/Perfil'
 import ProtectedRoute from './components/ProtectedRoute'
 import Ranking from './pages/Ranking'
-import placaInicial from '../assets/placa-inicial.png';
+import placaInicial from './assets/placa-inicial.png';
 
 import './App.css'
 
