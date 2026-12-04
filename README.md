@@ -78,7 +78,7 @@ No painel do Supabase:
 1. Acesse seu projeto.
 2. Entre na opção SQL Editor.
 3. Crie uma nova consulta.
-4. Execute o script localizado em `supabase/schema.sql`.
+4. Execute o script localizado em `DOCUMENTACAO/SUPABASE/schema.sql`.
 5. Verifique se as tabelas e políticas foram criadas corretamente.
 
 O Gardenia utiliza as seguintes estruturas:
@@ -151,7 +151,7 @@ Os arquivos gerados serão armazenados na pasta `dist`.
 
 ## Aplicação publicada
 
-**Endereço:** INSERIR_AQUI_O_LINK_DA_APLICACAO
+ [Acesse Gardenia](https://aps-2-semestre-trabalho-gardenia.vercel.app)
 
 O endereço público deverá ser atualizado após a publicação do Gardenia em uma plataforma de hospedagem.
 
@@ -167,8 +167,8 @@ Gardenia/
 │   ├── lib/
 │   ├── pages/
 │   └── services/
-├── supabase/
-│   └── schema.sql
+├── DOCUMENTACAO/
+│   └── SUPABASE
 ├── .env.example
 ├── .gitignore
 ├── index.html
